@@ -122,7 +122,7 @@ After the script returns, interpret the output through these growth dimensions:
 Based on the analysis, identify every angle that could become standalone content. For each idea:
 - What format fits best (short-form video, LinkedIn post, X thread, newsletter section)
 - What the hook/banner should be
-- Whether it maps to a content pillar (AI Implementation Reality, Behind the Scenes, Industry Hot Takes, Democratizing Expertise)
+- Which of your content pillars / themes it maps to (if you use them)
 - Funnel stage (TOFU / MOFU / BOFU)
 
 **Repurposing sources to mine:**
@@ -185,7 +185,7 @@ For each idea:
 **[Format] — [Working title / angle]**
 - Hook: ...
 - Format: ...
-- Content pillar: ...
+- Content pillar / theme: ... (if you use them)
 - Funnel stage: ...
 - Why it'll work: 1 sentence
 ```

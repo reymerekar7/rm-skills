@@ -8,7 +8,7 @@ A collection of Claude Code skills I built and use daily. More coming soon.
 |-------|-------------|-----------------|
 | [infographic-generator](skills/infographic-generator/) | Build infographic PNGs from any topic — bring your brand book and reference images | Node.js + Playwright only |
 | [video-performance-analyzer](skills/video-performance-analyzer/) | Analyze short-form videos for transcript, performance scoring, and repurposing ideas | `GEMINI_API_KEY` |
-| [x-scanner](skills/x-scanner/) | Scan X/Twitter for AI news from 25+ curated accounts via xAI Grok API | `XAI_API_KEY` |
+| [x-scanner](skills/x-scanner/) | Scan X/Twitter for AI news from a configurable watchlist of accounts via xAI Grok API | `XAI_API_KEY` |
 | [gmail-triage](skills/gmail-triage/) | Triage Gmail inbox — flag important, summarize newsletters, clean up noise | Google Workspace CLI |
 | [linkedin-asset-analyzer](skills/linkedin-asset-analyzer/) | Analyze LinkedIn carousels and infographics — visual design, engagement mechanics, and why it worked | None |
 | [twitter-reader](skills/twitter-reader/) | Fetch tweet content by URL using Jina.ai reader API | `JINA_API_KEY` |
@@ -34,7 +34,7 @@ Each skill needs its own API key or tool. Add keys to a `.env` file at your proj
 # Video Performance Analyzer
 GEMINI_API_KEY=your_gemini_key
 
-# X Scanner
+# X Scanner — get a key at https://x.ai/api
 XAI_API_KEY=your_xai_key
 
 # Twitter Reader
@@ -77,7 +77,7 @@ python scripts/analyze_video.py "https://www.youtube.com/watch?v=VIDEO_ID"
 
 ### X Scanner
 
-Monitors AI-focused X/Twitter accounts using xAI's Grok API with native `x_search`. Flags breaking news, revenue data, contrarian takes, and viral content. Includes a cron-ready script for automated daily digests.
+Monitors a configurable watchlist of AI X/Twitter accounts using xAI's Grok API with native `x_search`. Produces a structured digest — FLAGGED launches, TRY THIS tools, LEARN NEXT, build ideas, content angles — and guarantees coverage of your must-watch accounts (auto re-scans any that get missed). Configure who you track in `watchlist.json`; includes a cron-ready script for automated daily digests.
 
 ```bash
 python scripts/scan_x.py --summary-only
@@ -85,7 +85,7 @@ python scripts/scan_x.py --hours 6
 python scripts/scan_x.py --query "Claude Code update"
 ```
 
-**Requires:** No Python packages (stdlib only)
+**Requires:** an xAI API key (`XAI_API_KEY`) — get one at [x.ai/api](https://x.ai/api). No Python packages needed (stdlib only).
 
 ### LinkedIn Asset Analyzer
 

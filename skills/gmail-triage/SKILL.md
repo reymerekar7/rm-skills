@@ -126,7 +126,7 @@ When in doubt, err on the side of flagging as important — better to surface so
 
 ### Step 3: Summarize newsletters by topic
 
-For Newsletter emails, fetch the full body if needed, then group summaries by broad topic:
+For Newsletter emails, **always fetch the full body** before summarizing — never summarize from subject line alone. Pipe through the extract script to get readable text, then group summaries by broad topic:
 
 - **AI / Tech** — lead with this group, give it the most depth. Focus on what's relevant: AI agents, developer tools, new models, content creation tech, solo founder tools
 - **Business / Creator Economy** — growth strategies, monetization, newsletter tactics, sponsorship trends
@@ -135,13 +135,14 @@ For Newsletter emails, fetch the full body if needed, then group summaries by br
 - **Other** — anything that doesn't fit the above
 
 For each newsletter:
-- 2-4 bullet points max — focus on what's actionable or relevant
+- 3-5 bullet points — focus on what's actionable or relevant, not just what it covered
 - Call out anything that's a potential content idea or business opportunity
+- Include any specific numbers, studies, or tools mentioned — concrete details beat vague summaries
 - Skip the fluff entirely
 
-### Step 4: Mark emails as read
+### Step 4: Mark all emails as read
 
-Mark both Newsletter and Low Priority emails as read using the helper script:
+After delivering the briefing, mark **every** email as read — including Action Required ones. The briefing itself is the user's signal to handle what matters; the inbox should be clean afterward.
 
 ```bash
 bash <skill-directory>/scripts/mark_read.sh MSG_ID1 MSG_ID2 MSG_ID3 ...
@@ -153,8 +154,6 @@ gws gmail users messages modify --params '{"userId":"me","id":"<message_id>"}' -
 ```
 
 **Important:** Run mark-as-read sequentially, not backgrounded with `&`. Backgrounding causes race conditions with the gws keyring.
-
-Do NOT mark Action Required emails as read — those stay unread until the user handles them.
 
 ### Step 5: Deliver the briefing
 

@@ -5,7 +5,7 @@ description: >
   using xAI's Grok API with the x_search tool. Use this skill whenever the user asks to:
   check what's happening on AI Twitter, scan X for news, pull recent tweets from creators,
   get an AI news digest, find trending AI topics, or generate content ideas from X. Also
-  trigger when the scheduled ai-news-scan task runs. This skill requires an xAI API key.
+  trigger when a scheduled news-scan task runs. This skill requires an xAI API key.
 ---
 
 # X/Twitter Scanner
@@ -16,74 +16,69 @@ Uses xAI's Grok API with the built-in `x_search` tool to scan X/Twitter for rece
 from AI-focused accounts. Grok has native access to X data, so one API call handles search,
 filtering, and summarization. No separate Twitter API credentials needed.
 
+The scan produces a structured digest tagging launches, tools worth trying, learning
+material, build ideas, and content angles — with a coverage check so your must-watch
+accounts never silently drop out.
+
 ## Setup
 
-The script reads the xAI API key from the `.env` file in your project root.
+The script reads the xAI API key from the environment first, then falls back to a `.env`
+file (it walks up the directory tree to find one). Either works:
 
-Expected `.env` entry:
-```
-XAI_API_KEY=your_xai_api_key_here
+```bash
+export XAI_API_KEY=your_xai_api_key_here
+# or add to a .env file at your project root:
+# XAI_API_KEY=your_xai_api_key_here
 ```
 
-Get an API key from https://x.ai/api.
+Get an API key from https://x.ai/api. No external Python packages are needed — the script
+uses the standard library only.
+
+## Configuring Who You Track — `watchlist.json`
+
+Accounts live in `watchlist.json` next to the `scripts/` folder. **Edit that file, not the
+script**, to track whoever you want. It has two parts:
+
+- **`must_surface_handles`** — accounts the scan always tries to cover. If one is missed on
+  the first pass, the scanner automatically re-scans just those handles and merges them in.
+  A coverage footer reports how many were surfaced.
+- **`groups`** — everyone else, organized into named buckets (AI labs, builders, news, etc.).
+  Each group is scanned together, and grouped scans kick in as a fallback if a broad pass
+  comes back thin. Handles can be plain strings or `{ "handle": "...", "note": "..." }`
+  objects — notes are just for your own reference.
+
+If `watchlist.json` is missing or invalid, the script falls back to a small set of baked-in
+default handles so it still runs.
 
 ## How It Works
 
-The script calls `https://api.x.ai/v1/responses` with the `x_search` tool enabled.
-Grok searches X in real-time and returns a summarized digest of what the specified
-accounts have been posting. This is much simpler than the Twitter API v2 approach —
-no user ID lookups, no pagination, no OAuth.
+The script calls `https://api.x.ai/v1/responses` with the `x_search` tool enabled. Grok
+searches X in real-time and returns a summarized digest. The scanner adds reliability on top:
 
-## Accounts to Monitor
+1. **Broad pass** over all watchlist accounts.
+2. If the result is thin or misses required accounts, it **escalates** — scanning curated
+   groups separately, then falling back to a must-surface-only scan.
+3. It **re-scans** any still-missing required handles and merges them in.
+4. It appends a deterministic **coverage check** and exits non-zero if nothing usable came back.
 
-These are the default accounts baked into the script. Edit the `DEFAULT_HANDLES` list
-in `scan_x.py` to change them.
+## Digest Structure
 
-**AI Labs / Products:**
-- @AnthropicAI — Claude updates, product launches
-- @OpenAI — GPT updates, industry moves
-- @GoogleAI — Gemini, DeepMind, research
-- @cursor_ai — Cursor editor updates, agentic coding
-- @peraborgen — Perplexity AI
+Every account scan returns these sections:
 
-**AI Practitioners / Researchers:**
-- @karpathy — deep LLM insights, tutorials
-- @AndrewYNg — practical AI, education
-- @sama — OpenAI CEO, industry direction
-- @vasuman — Vasu, ex-Meta, founder of Varick Agents AI agency
-- @OfficialLoganK — Logan Kilpatrick, Google AI, ex-OpenAI DevRel
-- @mattshumer_ — Matt Shumer, CEO HyperWrite, AI agent builder
-
-**Builders / Solopreneurs:**
-- @AlexFinn — vibe coding, Creator Buddy, X growth strategies
-- @ErnestoSOFTWARE — Ernesto Lopez, 21yo, 11 apps, $73k MRR, mobile app tactics
-- @gregisenberg — startup ideas, community-led growth
-- @levelsio — building in public, one-person companies
-- @itsolelehmann — Ole Lehmann, AI agents for non-technical people
-- @PrajwalTomar_ — Prajwal Tomar, MVPs in 21 days, vibe coding
-- @JosephKChoi — Joseph Choi, consumer apps, viral growth
-- @trq212 — content creator
-
-**AI News / Commentary:**
-- @AIHighlight — daily AI tools and prompts
-- @TheRundownAI — daily AI news digest
-- @aakashg0 — Aakash Gupta, AI/growth/product analysis
-- @WesRoth — Wes Roth, AI commentary, automation, optimism
-- @Scobleizer — Robert Scoble, tech/AI news aggregator
-
-## Flagging System
-
-Posts are marked `[FLAGGED]` and surfaced at the top of the output when they hit:
-- Breaking product launch or major feature drop
-- Real revenue/growth numbers shared publicly
-- Genuinely contrarian take on AI narratives
-- Workflow or system that fits "1 person + AI > 10 people"
-- High engagement: viral post, >500 likes, or replies blowing up
-- Directly relevant to: lean ops, solopreneurship, AI implementation, vibe coding, mobile apps
+- **FLAGGED** — high-signal posts: launches, real revenue/growth numbers, contrarian takes,
+  adoption-worthy workflows, or viral engagement.
+- **TRY THIS** — concrete tools, models, APIs, or integrations you can go use right now.
+  Publicly callable models, free-tier or open-source releases, new API capabilities, or
+  replicable "here's exactly how" posts. Not research papers, waitlists, or "coming soon."
+- **LEARN NEXT** — educational content worth studying (frameworks, tutorials, becoming-table-stakes skills).
+- **BUILD IDEAS** — concrete product/automation/agent ideas inspired by the scan.
+- **CONTENT ANGLES** — angles usable across LinkedIn, X, newsletter, or short-form video.
+- **TOP FEED** — remaining notable posts, ranked by relevance.
+- **COVERAGE CHECK** — how many must-surface handles were surfaced, and which were missed.
 
 ## How to Use
 
-### Quick scan (default — last 12 hours)
+### Quick scan (default — last 48 hours)
 ```bash
 python <skill-directory>/scripts/scan_x.py
 ```
@@ -93,7 +88,7 @@ python <skill-directory>/scripts/scan_x.py
 python <skill-directory>/scripts/scan_x.py --hours 6
 ```
 
-### Specific accounts only
+### Specific accounts only (skips the fallback machinery — scans exactly what you pass)
 ```bash
 python <skill-directory>/scripts/scan_x.py --handles karpathy sama AnthropicAI
 ```
@@ -108,38 +103,24 @@ python <skill-directory>/scripts/scan_x.py --query "Claude Code update"
 python <skill-directory>/scripts/scan_x.py --summary-only
 ```
 
-Output is JSON to stdout with a `summary` field containing Grok's digest.
-
-### Filtering What Matters
-
-Not every tweet is content-worthy. Prioritize:
-- Product launches and feature announcements
-- Data, stats, or research worth breaking down
-- Hot takes you can respond to or riff on
-- Trends connecting to "1 person + AI > 10 people"
-- Anything contrarian or surprising
-
-Skip: retweets of old news, generic motivational AI tweets, pure promotional content.
+Output is JSON to stdout with a `summary` field containing Grok's digest (or just the digest
+text with `--summary-only`). The script exits with code `2` if the scan returned nothing usable.
 
 ## Default Workflow
 
-1. Run `scan_x.py` to pull recent posts via xAI Grok API
-2. If the script fails (key expired, rate limited), fall back to Tavily search with queries like "AI news today", "Claude update", "OpenAI announcement"
-3. Summarize top 5-8 stories (1-2 sentences each, with source link)
-4. Present digest to the user
-5. **STOP here.** Do NOT generate content ideas or push to Notion unless the user explicitly asks.
+1. Run `scan_x.py` to pull recent posts via the xAI Grok API.
+2. If the script fails (key expired, rate limited), fall back to a web search with queries
+   like "AI news today", "Claude update", "OpenAI announcement".
+3. Present the digest to the user, leading with FLAGGED and TRY THIS.
+4. **STOP here.** Don't generate downstream content or push to any external tool unless the
+   user explicitly asks.
 
-## Content Ideas + Notion Push (only when explicitly asked)
+## Automated Scanning
 
-When the user asks to generate content ideas or push to Notion:
-- Map interesting tweets to content pillars:
-  - AI Implementation Reality (35%)
-  - Behind the Scenes (25%)
-  - Industry Hot Takes (25%)
-  - Democratizing Expertise (15%)
-- For each idea, create a Notion page in the content calendar:
-  - data_source_id: `<your-notion-database-id>`
-  - Status: "Backlog"
-  - Content Format: based on best platform fit
-  - Funnel Stage: "TOFU"
-  - Include source tweet links in the Notes section
+`scripts/scheduled_scan.sh` writes a timestamped digest to a `digests/` folder next to the
+script — wire it into cron for hands-off daily scans:
+
+```bash
+# Scan twice a day at 8am and 8pm
+0 8,20 * * * /path/to/skills/x-scanner/scripts/scheduled_scan.sh
+```

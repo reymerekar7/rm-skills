@@ -211,7 +211,7 @@ For each idea:
 **[Format] — [Working title / angle]**
 - **Hook:** (1 sentence, viewer-first)
 - **Format:** Short-form video / LinkedIn post / X thread / Newsletter section
-- **Content pillar:** AI Implementation Reality / Behind the Scenes / Industry Hot Takes / Democratizing Expertise
+- **Content pillar / theme:** (which of your content pillars this maps to, if you use them)
 - **Funnel stage:** TOFU / MOFU / BOFU
 - **Why it'll work:** (1 sentence — specific mechanism, not generic)
 - **Source moment:** (timestamp in the original video where this angle lives)

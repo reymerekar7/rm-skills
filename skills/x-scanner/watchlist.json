@@ -1,0 +1,60 @@
+{
+  "_comment": "Edit this file to track whoever you want. 'must_surface_handles' are accounts the scan always tries to cover (and re-scans if missed). 'groups' organize the rest — each group is scanned together, and grouped scans kick in as a fallback when a broad pass comes back thin. Handles can be plain strings or {handle, note} objects; notes are for your reference only.",
+  "must_surface_handles": [
+    "OpenAI",
+    "sama",
+    "AnthropicAI",
+    "cursor_ai",
+    "perplexity_ai",
+    "karpathy"
+  ],
+  "groups": [
+    {
+      "name": "AI Labs / Products",
+      "handles": [
+        { "handle": "AnthropicAI", "note": "Claude updates, product launches" },
+        { "handle": "OpenAI", "note": "GPT updates, industry moves" },
+        { "handle": "GoogleAI", "note": "Gemini, DeepMind, research" },
+        { "handle": "cursor_ai", "note": "Cursor editor, agentic coding" },
+        { "handle": "perplexity_ai", "note": "Perplexity AI official account" }
+      ]
+    },
+    {
+      "name": "AI Practitioners / Researchers",
+      "handles": [
+        { "handle": "karpathy", "note": "Deep LLM insights, tutorials" },
+        { "handle": "AndrewYNg", "note": "Practical AI, education" },
+        { "handle": "sama", "note": "OpenAI CEO, industry direction" },
+        { "handle": "OfficialLoganK", "note": "Google AI, ex-OpenAI DevRel" },
+        { "handle": "emollick", "note": "Research-backed AI use cases" }
+      ]
+    },
+    {
+      "name": "Builders / Solopreneurs",
+      "handles": [
+        { "handle": "AlexFinn", "note": "Vibe coding, X growth" },
+        { "handle": "rileybrown", "note": "AI agents, Claude Code, creator strategy" },
+        { "handle": "gregisenberg", "note": "Startup ideas, community-led growth" },
+        { "handle": "levelsio", "note": "Building in public, one-person companies" }
+      ]
+    },
+    {
+      "name": "Learning / Technical Education",
+      "handles": [
+        { "handle": "swyx", "note": "AI Engineer, learning in public" },
+        { "handle": "simonw", "note": "Practical AI, new tool breakdowns" },
+        { "handle": "jeremyphoward", "note": "fast.ai founder, applied ML education" }
+      ]
+    },
+    {
+      "name": "AI News / Commentary",
+      "handles": [
+        { "handle": "AIHighlight", "note": "Daily AI tools and prompts" },
+        { "handle": "TheRundownAI", "note": "Daily AI news digest" },
+        { "handle": "aakashg0", "note": "AI/growth/product analysis" },
+        { "handle": "WesRoth", "note": "AI commentary, automation" },
+        { "handle": "Scobleizer", "note": "Tech/AI news aggregator" }
+      ]
+    }
+  ]
+}
