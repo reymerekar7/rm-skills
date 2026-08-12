@@ -70,3 +70,7 @@ scripts/fetch_tweets.sh \
 ## Environment Variables
 
 - `JINA_API_KEY`: Required. Your Jina.ai API key for accessing the reader API
+
+## Optional Source Discovery
+
+This skill expects a known post URL. If the user needs to find posts first, use an available public X search source and then pass only selected URLs into this reader. For OpenClaw users with TweetClaw, follow [`references/tweetclaw-openclaw.md`](references/tweetclaw-openclaw.md).
