@@ -115,6 +115,12 @@ text with `--summary-only`). The script exits with code `2` if the scan returned
 4. **STOP here.** Don't generate downstream content or push to any external tool unless the
    user explicitly asks.
 
+## Optional Structured Evidence Route
+
+The bundled scanner keeps xAI Grok as its default backend. When the user instead needs raw public post URLs, reply search, user lookup, follower export, or ongoing monitor evidence, use an available structured X source as a separate evidence step. OpenClaw users with TweetClaw can follow [`references/tweetclaw-openclaw.md`](references/tweetclaw-openclaw.md).
+
+Do not mix raw evidence into the digest without source URLs. Label which results came from the xAI summary and which came from the structured source.
+
 ## Automated Scanning
 
 `scripts/scheduled_scan.sh` writes a timestamped digest to a `digests/` folder next to the
