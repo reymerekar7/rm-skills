@@ -6,6 +6,7 @@ A collection of Claude Code skills I built and use daily. More coming soon.
 
 | Skill | Description | API Key Required |
 |-------|-------------|-----------------|
+| [workflow-scorecard](skills/workflow-scorecard/) | Compare AI workflow candidates, map the work, and scope a measurable first release | None |
 | [infographic-generator](skills/infographic-generator/) | Build infographic PNGs from any topic — bring your brand book and reference images | Node.js + Playwright only |
 | [video-performance-analyzer](skills/video-performance-analyzer/) | Analyze short-form videos for transcript, performance scoring, and repurposing ideas | `GEMINI_API_KEY` |
 | [x-scanner](skills/x-scanner/) | Scan X/Twitter for AI news from a configurable watchlist of accounts via xAI Grok API | `XAI_API_KEY` |
@@ -20,7 +21,7 @@ A collection of Claude Code skills I built and use daily. More coming soon.
 npx skills add reymerekar7/rm-skills --list
 
 # Install a specific skill
-npx skills add reymerekar7/rm-skills --skill video-performance-analyzer
+npx skills add reymerekar7/rm-skills --skill workflow-scorecard
 
 # Install all skills
 npx skills add reymerekar7/rm-skills --all
@@ -45,6 +46,10 @@ JINA_API_KEY=your_jina_key
 ```
 
 ## Per-Skill Details
+
+### Workflow Scorecard
+
+Compare candidate workflows by value and feasibility, map the leading process, and identify a practical first release. Ask your agent: “Use the workflow scorecard to compare these processes.” No API key or additional software is required by the skill.
 
 ### Infographic Generator
 
