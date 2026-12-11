@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Workflow Scorecard</title>
+<style>
+:root{--ink:#0a1636;--ink2:#33415f;--muted:#6b7590;--line:#d9d3c6;--paper:#faf7f1;--card:#fff;
+  --gold:#b8892f;--gold-soft:#f3e7c9;--sw:#8a93a8;--ai:#c99a3a;--pj:#3d6fd1;--good:#1f8a57;--warn:#c27b12;--bad:#c4472f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 28px 80px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:40px}h1 em,h2 em{color:var(--gold);font-style:italic}
+h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--muted);max-width:780px;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{opacity:.88}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-top:22px}
+.step{font:700 12px Inter,system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.hint{color:var(--muted);font-size:14px;margin-bottom:16px}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+textarea{min-height:64px;resize:vertical}
+table{width:100%;border-collapse:collapse;min-width:900px}
+.tscroll{overflow-x:auto;margin:0 -6px;padding:0 6px}
+th{font:700 11px Inter,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid #eee8dc;vertical-align:middle}
+tr.sel td{background:#fbf4e2}
+tr.row{cursor:pointer}
+td.num input{width:80px}
+.score{font:700 20px "JetBrains Mono",ui-monospace,monospace;color:var(--gold);white-space:nowrap}
+.score small{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-short{background:var(--ink);color:#fff}.p-fix{border:1px solid var(--warn);color:var(--warn)}.p-park{border:1px solid var(--bad);color:var(--bad)}.p-inc{border:1px dashed var(--muted);color:var(--muted)}
+.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px}
+.rules{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.steps .srow{display:grid;grid-template-columns:28px 1.6fr 80px 1.1fr 1.4fr 28px;gap:8px;align-items:center;margin-bottom:8px}
+.steps .k{font:700 13px "JetBrains Mono",ui-monospace,monospace;color:var(--muted)}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#eee8dc;margin-top:14px}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend b{color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:110px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 8px;cursor:pointer;font-size:14px}
+.seg button.on{border-color:var(--gold);background:var(--gold-soft);font-weight:700}
+.check{margin-bottom:14px}
+.ladder{display:grid;gap:10px}
+.rung{border:1px solid var(--line);border-radius:12px;padding:12px 16px;opacity:.45}
+.rung.on{opacity:1;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+.rung.on.not{border-color:var(--bad);box-shadow:0 0 0 2px #f6d9d2}
+.rung h3{font-size:19px}.rung p{font-size:14px;color:var(--muted)}
+.warn{border:1px solid var(--warn);background:#fdf3e3;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:10px;display:none}
+.warn.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.kpi .k{font:700 11px Inter,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font:600 28px "Playfair Display",Georgia,serif;color:var(--gold)}
+.kpi.bad .v{color:var(--bad)}
+.note{font-style:italic;color:var(--ink2);margin-top:10px}
+.lever{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;display:grid;grid-template-columns:110px 1fr 150px;gap:14px;align-items:start}
+.lever .kd{font:700 12px Inter,system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);padding-top:6px}
+.lever .q{font:italic 600 16px "Playfair Display",Georgia,serif;margin-bottom:6px}
+.lever .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lever .amt label{font-size:12px;color:var(--muted)}
+.lever .type{font:700 11px Inter,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.sponsor{background:var(--ink);color:#fff;border-radius:14px;padding:18px 22px;margin-top:16px;font:italic 400 19px/1.5 "Playfair Display",Georgia,serif}
+.sponsor b{font-style:normal;font-family:Inter,system-ui;color:#f3d58f}
+ul.open{padding-left:18px;margin-top:6px}ul.open li{margin-bottom:4px}
+.foot{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:820px){.grid2,.grid3,.kpis{grid-template-columns:1fr}.lever{grid-template-columns:1fr}.steps .srow{grid-template-columns:24px 1fr 70px;}.steps .srow .wide{grid-column:2/-1}}
+@media print{.btns,.x,.addbtn{display:none}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="step" id="orgLine"></div>
+      <h1 id="title"></h1>
+      <p class="sub">Map it, check whether an agent can own it, put a number on it, then rank. Everything you type saves in this browser only. Nothing is sent anywhere.</p>
+    </div>
+    <div class="btns">
+      <button class="btn" id="copyBtn">Copy summary</button>
+      <button class="btn ghost" onclick="print()">Print / PDF</button>
+      <button class="btn ghost" id="resetBtn" title="Throw away edits and go back to the version you were given">Reset</button>
+    </div>
+  </div>
+
+  <!-- SHORTLIST -->
+  <section>
+    <div class="step">The scorecard</div>
+    <h2>Rank every idea <em>before anyone builds one</em></h2>
+    <p class="hint">Jot ideas down as rows. Runs a week and minutes a run score themselves; pick the other three. Click a row to open its detail below.</p>
+    <div class="tscroll"><table>
+      <thead><tr><th style="width:24%">Workflow</th><th>Runs / wk</th><th>Min / run</th><th>Varies</th><th>Data</th><th>Reviewer</th><th>Score</th><th>Verdict</th><th></th></tr></thead>
+      <tbody id="scBody"></tbody>
+    </table></div>
+    <div class="rules">
+      <span><span class="pill p-short">Shortlist</span> 11+ of 15, a named reviewer, no 1s on data or variation</span>
+      <span><span class="pill p-fix">Fix one thing</span> 8–10, or held back by the reviewer, data or variation</span>
+      <span><span class="pill p-park">Park it</span> under 8</span>
+      <span><span class="pill p-inc">Incomplete</span> a check is still unknown</span>
+    </div>
+    <div style="margin-top:14px"><button class="btn ghost addbtn" id="addWf">+ Add a workflow idea</button></div>
+  </section>
+
+  <div id="detail"></div>
+
+  <div class="foot">Workflow scorecard · the framework from the "Choose AI Workflows Worth Automating" lightning lesson · One Stack</div>
+</div>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+const DATA = /*__SCORECARD_DATA__*/null;
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const blank=n=>({name:n||'',owner:'',reviewer:'',runs:null,min:null,vary:0,data:0,rev:0,ask:0,steps:[],
+  hours:{agentMin:null,share:50,review:0,rate:null},
+  levers:{capacity:{how:'',math:'',metric:'',amount:0},cash:{how:'',math:'',metric:'',amount:0},risk:{how:'',math:'',metric:'',amount:0},time:{how:'',metric:''}},
+  build:null,runCost:null,weeks:null,assumptions:[],open:[]});
+const FALLBACK={title:'My AI workflow shortlist',org:'',workflows:[blank('')]};
+const SRC=DATA||FALLBACK;
+let h=0;const js=JSON.stringify(SRC);for(let i=0;i<js.length;i++)h=(h*31+js.charCodeAt(i))|0;
+const KEY='ll-wsc-'+(h>>>0).toString(36);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function norm(w){const b=blank();const o=Object.assign(b,w);o.hours=Object.assign(blank().hours,w.hours||{});
+  const L=blank().levers;o.levers=Object.assign(L,w.levers||{});for(const k in L)o.levers[k]=Object.assign(blank().levers[k],(w.levers||{})[k]||{});return o}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S){S=clone(SRC)}S.workflows=(S.workflows&&S.workflows.length?S.workflows:[blank('')]).map(norm);
+let sel=Math.min(Math.max(0,+SRC.focus||0),S.workflows.length-1);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- scoring ---------- */
+const bandRuns=v=>v==null||v===''?0:v>50?3:v>=10?2:1;
+const bandMin=v=>v==null||v===''?0:v>20?3:v>=5?2:1;
+const CHECKS=[['runs','Runs a week'],['min','Minutes a run'],['vary','How much it varies'],['data','Data the agent can reach'],['rev','A named reviewer']];
+function parts(w){return {runs:bandRuns(w.runs),min:bandMin(w.min),vary:+w.vary||0,data:+w.data||0,rev:+w.rev||0}}
+function score(w){const p=parts(w);const vals=Object.values(p);return {p,s:vals.reduce((a,b)=>a+b,0),inc:vals.some(v=>!v)}}
+function verdict(w){const {p,s,inc}=score(w);
+  if(inc)return ['p-inc','Incomplete','Answer the unknown checks: '+CHECKS.filter(c=>!p[c[0]]).map(c=>c[1].toLowerCase()).join(', ')];
+  const weak=CHECKS.reduce((a,c)=>p[c[0]]<p[a[0]]?c:a,CHECKS[0]);
+  if(s>=11&&p.rev===3&&p.vary>1&&p.data>1)return ['p-short','Shortlist','Strong first candidate'];
+  if(s>=8)return ['p-fix','Fix one thing',p.rev<3?'Name a reviewer with time for it':p.data===1?'Get the data where an agent can reach it':p.vary===1?'Carve out a narrower, more consistent slice':'Fix the weakest check: '+weak[1].toLowerCase()];
+  return ['p-park','Park it','Maybe a good idea, not a good first project'];
+}
+function own(w){const v=+w.vary,d=+w.data,r=+w.rev;
+  if(!v||!d||!r)return ['unk','Answer all three checks to get a verdict.'];
+  if(r===1)return ['not','Nobody reviews it, so name a person before you touch anything else.'];
+  if(d===1)return ['not','The agent can’t reach the data yet, so fix that first.'];
+  if(v===1)return ['not','Every case is different, so carve out a narrower slice to start.'];
+  if(v===3&&d===3&&r===3)return ['own',''];return ['draft',''];}
+
+/* ---------- money ---------- */
+const num=v=>v==null||v===''||isNaN(+v)?null:+v;
+const fmt$=v=>{if(v==null)return '–';const a=Math.abs(v);return (v<0?'-':'')+'$'+(a>=1e6?(+(a/1e6).toFixed(1))+'M':a>=1e4?Math.round(a/1e3)+'K':a>=1e3?(+(a/1e3).toFixed(1))+'K':Math.round(a))};
+function money(w){const H=w.hours,runs=num(w.runs),am=num(H.agentMin),sh=num(H.share),rv=num(H.review),rate=num(H.rate);
+  const net=(am!=null&&sh!=null&&rv!=null)?Math.max(0,am*sh/100-rv):null;
+  const hrs=(net!=null&&runs!=null)?runs*52*net/60:null;
+  const cap=(hrs!=null&&rate!=null)?hrs*rate:null;
+  const L=w.levers,lv={capacity:num(L.capacity.amount)||0,cash:num(L.cash.amount)||0,risk:num(L.risk.amount)||0};
+  const value=lv.capacity+lv.cash+lv.risk,run=num(w.runCost),build=num(w.build);
+  const yearNet=run!=null?value-run:null;
+  const pb=(build!=null&&yearNet!=null)?(yearNet>0?build/yearNet*12:Infinity):null;
+  return {net,hrs,cap,lv,value,run,build,yearNet,pb}}
+const pbText=pb=>pb==null?'–':!isFinite(pb)?'never':pb<24?'~'+Math.max(1,Math.round(pb))+' mo':'~'+(+(pb/12).toFixed(1))+' yrs';
+function sentence(w){const m=money(w);if(!w.name||!m.value)return 'Fill in the levers above and the sentence for your sponsor writes itself.';
+  const bits=[];if(m.lv.capacity)bits.push(`<b>${fmt$(m.lv.capacity)}</b> of cost avoided`);if(m.lv.cash)bits.push(`<b>${fmt$(m.lv.cash)}</b> saved`);if(m.lv.risk)bits.push(`<b>${fmt$(m.lv.risk)}</b> of losses prevented`);
+  let s=`Automating <b>${esc(w.name)}</b> is worth about <b>${fmt$(m.value)}</b> a year (${bits.join(', ')})`;
+  if(w.runs)s+=` at <b>${w.runs}</b> runs a week`;
+  if(w.reviewer)s+=`, with <b>${esc(w.reviewer)}</b> reviewing the output`;s+='.';
+  if(m.build!=null&&m.run!=null)s+= !isFinite(m.pb)?` It costs <b>${fmt$(m.run)}</b> a year to run, which is more than it returns, so it doesn’t pay back yet.`:` It costs <b>${fmt$(m.build)}</b> to build and <b>${fmt$(m.run)}</b> a year to run, so it pays back in about <b>${pbText(m.pb).replace('~','')}</b>.`;
+  if(num(w.weeks))s+=` First release in about <b>${w.weeks}</b> weeks.`;return s}
+
+/* ---------- shortlist table ---------- */
+const opt=(v,labels)=>`<option value="0" ${!+v?'selected':''}>?</option>`+[3,2,1].map((n,i)=>`<option value="${n}" ${+v===n?'selected':''}>${labels[i]}</option>`).join('');
+function renderTable(){
+  const order=S.workflows.map((w,i)=>({w,i,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s));
+  $('#scBody').innerHTML=order.map(({w,i,s})=>{const v=verdict(w);return `<tr class="row ${i===sel?'sel':''}" data-i="${i}">
+    <td><input type="text" data-f="name" value="${esc(w.name)}" placeholder="e.g. Vendor invoice exceptions"></td>
+    <td class="num"><input type="number" min="0" data-f="runs" value="${w.runs??''}" placeholder="?"></td>
+    <td class="num"><input type="number" min="0" data-f="min" value="${w.min??''}" placeholder="?"></td>
+    <td><select data-f="vary">${opt(w.vary,['Mostly same','Some patterns','Every case differs'])}</select></td>
+    <td><select data-f="data">${opt(w.data,['In systems','Partly','In heads / scans'])}</select></td>
+    <td><select data-f="rev">${opt(w.rev,['Named person','In theory','Nobody'])}</select></td>
+    <td class="score">${s.inc?'?':s.s}<small>/15</small></td>
+    <td><span class="pill ${v[0]}" title="${esc(v[2])}">${v[1]}</span></td>
+    <td><button class="x" title="Remove">×</button></td></tr>`}).join('');
+  $$('#scBody tr').forEach(tr=>{const i=+tr.dataset.i;
+    tr.addEventListener('click',e=>{if(e.target.closest('input,select,button'))return;sel=i;renderAll()});
+    $$('[data-f]',tr).forEach(el=>{el.addEventListener('focus',()=>{if(sel!==i){sel=i;renderDetail();$$('#scBody tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i))}});
+      el.addEventListener('change',()=>{const f=el.dataset.f;S.workflows[i][f]=f==='name'?el.value:(el.value===''?null:+el.value);save();renderAll()})});
+    $('.x',tr).onclick=()=>{if(S.workflows.length===1)S.workflows=[blank('')];else S.workflows.splice(i,1);sel=Math.min(sel,S.workflows.length-1);save();renderAll()};
+  });
+}
+
+/* ---------- detail for the selected workflow ---------- */
+const WHO=[['sw','Plain software'],['ai','AI does the heavy lifting'],['person','Person’s judgment'],['unk','Not sure yet']];
+const LEV=[
+ ['capacity','Capacity','What would this capacity cost to get any other way?','A hire in the plan, overtime, contractors, a growing backlog. Count it only if that cost is real.','cost avoided'],
+ ['cash','Cash','Does faster or cleaner work keep money in the business, or bring it in sooner?','Discounts, late fees, faster billing or collections, fewer write-offs, deals won by being quicker.','saved'],
+ ['risk','Risk','How bad is it when this goes wrong, and who feels it downstream?','How often it goes wrong × what it costs each time × the share the agent would catch.','loss prevented'],
+];
+function seg(key,val,labels){return `<div class="seg" data-k="${key}">`+[3,2,1].map((n,i)=>`<button data-v="${n}" class="${+val===n?'on':''}">${labels[i]}</button>`).join('')+`</div>`}
+function renderDetail(){
+  const w=S.workflows[sel];if(!w){$('#detail').innerHTML='';return}
+  const nm=w.name?esc(w.name):'this workflow';
+  $('#detail').innerHTML=`
+  <section>
+    <div class="step">Step 01 · Map it</div>
+    <h2>${nm}: <em>who or what should do each step?</em></h2>
+    <p class="hint">Write the steps a person does today, in order, with rough minutes. Label each one. Not every step needs AI: rules are plain software.</p>
+    <div class="grid3" style="margin-bottom:14px">
+      <div><label class="f">Who owns the outcome</label><input type="text" data-w="owner" value="${esc(w.owner)}" placeholder="Name or role"></div>
+      <div><label class="f">Who reviews the agent’s output</label><input type="text" data-w="reviewer" value="${esc(w.reviewer)}" placeholder="Name or role, with time for it"></div>
+      <div><label class="f">Total minutes a run (from the steps)</label><input type="text" id="stepTot" disabled></div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <button class="btn ghost addbtn" id="addStep">+ Add a step</button>
+    <div class="bar"><i id="bSw" style="background:var(--sw)"></i><i id="bAi" style="background:var(--ai)"></i><i id="bPj" style="background:var(--pj)"></i></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section>
+    <div class="step">Step 02 · Can an agent own it?</div>
+    <h2>Four checks, <em>one verdict</em></h2>
+    <div class="grid2">
+      <div>
+        <div class="check"><label class="f">How much does the work vary run to run?</label>${seg('vary',w.vary,['Mostly the same','Some patterns','Every case differs'])}</div>
+        <div class="check"><label class="f">Is the data somewhere an agent can reach?</label>${seg('data',w.data,['In systems','Partly','In heads or scans'])}</div>
+        <div class="check"><label class="f">Who reviews the output?</label>${seg('rev',w.rev,['Named person','Someone, in theory','Nobody'])}</div>
+        <div class="check"><label class="f">Who’s been asking for this? <span style="color:var(--muted);font-weight:400">(adoption check, doesn’t change the verdict)</span></label>${seg('ask',w.ask,['People doing the work','Management only','Nobody'])}</div>
+      </div>
+      <div>
+        <div class="ladder">
+          <div class="rung" data-r="own"><h3>Agent <em>owns it</em></h3><p>Low variation, data it can reach, someone spot-checking its work.</p></div>
+          <div class="rung" data-r="draft"><h3>Agent <em>drafts it</em></h3><p>A person approves every run before it goes anywhere.</p></div>
+          <div class="rung not" data-r="not"><h3><em>Not yet</em></h3><p id="whyNot">Fix the weakest check, then come back.</p></div>
+        </div>
+        <div class="warn" id="resist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step">Step 03 · Put a number on it</div>
+    <h2>Start with hours. <em>That’s capacity, not cash.</em></h2>
+    <p class="hint">Only count the minutes in the steps the agent actually touches. Be conservative on the share it handles; a sponsor forgives an estimate you beat.</p>
+    <div class="grid3">
+      <div><label class="f">Runs a week</label><input type="number" min="0" data-w="runs" value="${w.runs??''}"></div>
+      <div><label class="f">Minutes a run in the steps it takes over (software + AI)</label><input type="number" min="0" data-h="agentMin" value="${w.hours.agentMin??''}"></div>
+      <div><label class="f">Share of those minutes the agent handles (%)</label><input type="number" min="0" max="100" data-h="share" value="${w.hours.share??''}"></div>
+      <div><label class="f">Review minutes a run (required)</label><input type="number" min="0" data-h="review" value="${w.hours.review??''}"></div>
+      <div><label class="f">Loaded hourly cost ($)</label><input type="number" min="0" data-h="rate" value="${w.hours.rate??''}"></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Net minutes saved a run</div><div class="v" id="kNet">–</div></div>
+      <div class="kpi"><div class="k">Hours of capacity a year</div><div class="v" id="kHrs">–</div></div>
+      <div class="kpi"><div class="k">At loaded cost (a yardstick)</div><div class="v" id="kCap">–</div></div>
+    </div>
+    <p class="note">Everyone still gets paid the same, so hours only become money once they land somewhere. Follow them below.</p>
+
+    <h2 style="margin-top:26px">Where the money <em>actually shows up</em></h2>
+    <p class="hint">For each lever: answer the question, show the math, and name the metric you’d track. Measure that metric before you build so you have a baseline. Leave a lever at $0 if it doesn’t apply. None of this is new revenue unless you say why.</p>
+    ${LEV.map(([k,label,q,help,type])=>`<div class="lever">
+      <div class="kd">${label}</div>
+      <div><div class="q">${q}</div>
+        <textarea data-l="${k}.how" placeholder="${esc(help)}">${esc(w.levers[k].how)}</textarea>
+        <div class="two"><input type="text" data-l="${k}.math" value="${esc(w.levers[k].math)}" placeholder="The math, e.g. 1 hire × $70K loaded"><input type="text" data-l="${k}.metric" value="${esc(w.levers[k].metric)}" placeholder="Metric you’d track"></div></div>
+      <div class="amt"><label>A year ($)</label><input type="number" min="0" data-l="${k}.amount" value="${w.levers[k].amount||''}" placeholder="0"><div class="type">${type}</div></div>
+    </div>`).join('')}
+    <div class="lever">
+      <div class="kd">Time</div>
+      <div><div class="q">Who downstream gets their time back?</div>
+        <textarea data-l="time.how" placeholder="Cycle time, month-end close, fewer escalations. Real, but tracked rather than counted.">${esc(w.levers.time.how)}</textarea>
+        <div class="two"><input type="text" data-l="time.metric" value="${esc(w.levers.time.metric)}" placeholder="Metric you’d track, e.g. days to resolve"><span></span></div></div>
+      <div class="amt"><div class="type" style="margin-top:28px">Tracked, not counted</div></div>
+    </div>
+    <div class="grid3" style="margin-top:16px">
+      <div><label class="f">Cost to build ($)</label><input type="number" min="0" data-w="build" value="${w.build??''}"></div>
+      <div><label class="f">Cost to run a year ($): models, monitoring, review</label><input type="number" min="0" data-w="runCost" value="${w.runCost??''}"></div>
+      <div><label class="f">Weeks to first release</label><input type="number" min="0" data-w="weeks" value="${w.weeks??''}"></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi" id="kValBox"><div class="k">Value a year</div><div class="v" id="kVal">–</div></div>
+      <div class="kpi"><div class="k">Net of running cost</div><div class="v" id="kNetY">–</div></div>
+      <div class="kpi" id="kPbBox"><div class="k">Payback</div><div class="v" id="kPb">–</div></div>
+    </div>
+    <div class="sponsor" id="sponsor"></div>
+    <div style="margin-top:10px"><button class="btn ghost" id="copySent">Copy the sponsor sentence</button></div>
+  </section>
+
+  <section>
+    <div class="step">Before you take it to your sponsor</div>
+    <div class="grid2">
+      <div><h2 style="font-size:22px">Assumptions</h2><p class="hint">One per line. These are the numbers to check first.</p><textarea data-arr="assumptions" style="min-height:120px">${esc(w.assumptions.join('\n'))}</textarea></div>
+      <div><h2 style="font-size:22px">Open questions</h2><p class="hint">One per line, with who can answer it.</p><textarea data-arr="open" style="min-height:120px">${esc(w.open.join('\n'))}</textarea></div>
+    </div>
+  </section>`;
+  renderSteps();bindDetail();renderComputed();
+}
+function renderSteps(){const w=S.workflows[sel];
+  $('#steps').innerHTML=w.steps.map((s,i)=>`<div class="srow" data-i="${i}">
+    <span class="k">${String.fromCharCode(65+i)}</span>
+    <input type="text" data-s="name" value="${esc(s.name)}" placeholder="What the person does">
+    <input type="number" min="0" data-s="min" value="${s.min??''}" placeholder="min">
+    <select data-s="who">${WHO.map(([v,l])=>`<option value="${v}" ${s.who===v?'selected':''}>${l}</option>`).join('')}</select>
+    <input class="wide" type="text" data-s="note" value="${esc(s.note)}" placeholder="Why (e.g. pure rules, AI drafts / person sends)">
+    <button class="x" title="Remove step">×</button></div>`).join('')||'<p class="hint">No steps yet. Add the first one.</p>';
+  $$('#steps .srow').forEach(r=>{const i=+r.dataset.i;
+    $$('[data-s]',r).forEach(el=>el.addEventListener('input',()=>{const f=el.dataset.s;w.steps[i][f]=f==='min'?num(el.value):el.value;save();renderComputed()}));
+    $('.x',r).onclick=()=>{w.steps.splice(i,1);save();renderSteps();renderComputed()}});
+}
+function bindDetail(){const w=S.workflows[sel];
+  $$('[data-w]').forEach(el=>el.addEventListener('input',()=>{const f=el.dataset.w;w[f]=el.type==='number'?num(el.value):el.value;save();renderComputed();if(f==='runs')renderTable()}));
+  $$('[data-h]').forEach(el=>el.addEventListener('input',()=>{w.hours[el.dataset.h]=num(el.value);save();renderComputed()}));
+  $$('[data-l]').forEach(el=>el.addEventListener('input',()=>{const [k,f]=el.dataset.l.split('.');w.levers[k][f]=f==='amount'?(num(el.value)||0):el.value;save();renderComputed()}));
+  $$('[data-arr]').forEach(el=>el.addEventListener('input',()=>{w[el.dataset.arr]=el.value.split('\n').filter(x=>x.trim());save()}));
+  $$('.seg').forEach(sg=>$$('button',sg).forEach(b=>b.onclick=()=>{w[sg.dataset.k]=+b.dataset.v;save();$$('button',sg).forEach(x=>x.classList.toggle('on',x===b));renderComputed();renderTable()}));
+  $('#addStep').onclick=()=>{w.steps.push({name:'',min:null,who:'unk',note:''});save();renderSteps();renderComputed();const ins=$$('#steps [data-s="name"]');ins[ins.length-1].focus()};
+  $('#copySent').onclick=()=>copy($('#sponsor').innerText);
+}
+function renderComputed(){const w=S.workflows[sel];if(!w||!$('#kNet'))return;
+  const tot={sw:0,ai:0,person:0,unk:0};w.steps.forEach(s=>tot[s.who||'unk']+=num(s.min)||0);
+  const T=Object.values(tot).reduce((a,b)=>a+b,0);$('#stepTot').value=T?T+' min':'–';
+  $('#bSw').style.width=(T?tot.sw/T*100:0)+'%';$('#bAi').style.width=(T?tot.ai/T*100:0)+'%';$('#bPj').style.width=(T?tot.person/T*100:0)+'%';
+  $('#legend').innerHTML=`<span><i class="dot" style="background:var(--sw)"></i>Plain software <b>${tot.sw}</b></span><span><i class="dot" style="background:var(--ai)"></i>AI does the heavy lifting <b>${tot.ai}</b></span><span><i class="dot" style="background:var(--pj)"></i>Person’s judgment <b>${tot.person}</b></span>${tot.unk?`<span>Not sure <b>${tot.unk}</b></span>`:''}<span>of <b>${T}</b> min</span>`;
+  const [r,why]=own(w);$$('.rung').forEach(x=>x.classList.toggle('on',x.dataset.r===r));if(why)$('#whyNot').textContent=why;
+  const rs=$('#resist');rs.classList.toggle('on',+w.ask===1||+w.ask===2);
+  rs.innerHTML=+w.ask===2?'<b>Expect resistance.</b> Only management asked for it, so plan how the gains reach the people doing the work.':'<b>Expect resistance.</b> Nobody asked for it, so the people doing the work have no reason to use it yet.';
+  const m=money(w);
+  $('#kNet').textContent=m.net==null?'–':(+m.net.toFixed(1))+' min';$('#kHrs').innerHTML=m.hrs==null?'–':Math.round(m.hrs).toLocaleString()+(m.hrs>=90?`<small style="font:600 14px Inter,system-ui;color:var(--muted);margin-left:8px">≈ ${(+(m.hrs/1800).toFixed(1))} of a person</small>`:'');$('#kCap').textContent=fmt$(m.cap);
+  $('#kVal').textContent=m.value?fmt$(m.value):'–';$('#kNetY').textContent=m.yearNet==null?'–':fmt$(m.yearNet);
+  $('#kPb').textContent=pbText(m.pb);$('#kPbBox').classList.toggle('bad',m.pb!=null&&(!isFinite(m.pb)||m.pb>24));
+  $('#kValBox').classList.toggle('bad',m.run!=null&&m.value<m.run);
+  $('#sponsor').innerHTML=sentence(w);
+}
+function renderAll(){$('#title').innerHTML=esc(S.title||'My AI workflow shortlist');$('#orgLine').textContent=S.org?S.org:'AI workflow scorecard';renderTable();renderDetail()}
+
+/* ---------- summary / copy ---------- */
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).finally(()=>{const x=$('#toast');x.classList.add('on');setTimeout(()=>x.classList.remove('on'),1200)})}
+function summary(){const L=[`# ${S.title||'AI workflow shortlist'}`,''];
+  L.push('| Workflow | Runs/wk | Min/run | Score | Verdict |','|---|---:|---:|---:|---|');
+  S.workflows.map(w=>({w,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s)).forEach(({w,s})=>L.push(`| ${w.name||'(unnamed)'} | ${w.runs??'?'} | ${w.min??'?'} | ${s.inc?'?':s.s}/15 | ${verdict(w)[1]} |`));
+  S.workflows.filter(w=>money(w).value).forEach(w=>{const tmp=document.createElement('div');tmp.innerHTML=sentence(w);L.push('',`## ${w.name}`,'',tmp.innerText);
+    ['capacity','cash','risk'].forEach(k=>{const l=w.levers[k];if(+l.amount)L.push(`- ${k[0].toUpperCase()+k.slice(1)}: ${fmt$(+l.amount)} (${l.math||'no math yet'}; track: ${l.metric||'?'})`)});
+    if(w.assumptions.length)L.push('','Assumptions:',...w.assumptions.map(a=>'- '+a));if(w.open.length)L.push('','Open questions:',...w.open.map(a=>'- '+a))});
+  return L.join('\n')}
+$('#copyBtn').onclick=()=>copy(summary());
+$('#resetBtn').onclick=()=>{if(confirm('Throw away your edits and go back to the original?')){localStorage.removeItem(KEY);S=clone(SRC);S.workflows=(S.workflows&&S.workflows.length?S.workflows:[blank('')]).map(norm);sel=0;renderAll()}};
+$('#addWf').onclick=()=>{S.workflows.push(blank(''));sel=S.workflows.length-1;save();renderAll();const r=$(`#scBody tr[data-i="${sel}"] input`);if(r)r.focus()};
+renderAll();
+})();
+</script>
+</body>
+</html>

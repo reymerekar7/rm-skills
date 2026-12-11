@@ -6,6 +6,7 @@ A collection of Claude Code skills I built and use daily. More coming soon.
 
 | Skill | Description | API Key Required |
 |-------|-------------|-----------------|
+| [ll-workflow-scorecard](skills/ll-workflow-scorecard/) | Interviews you about an AI workflow idea and builds an interactive scorecard: map it, check if an agent can own it, put a real number on it | Python 3 (stdlib only) |
 | [workflow-scorecard](skills/workflow-scorecard/) | Compare AI workflow candidates, map the work, and scope a measurable first release | None |
 | [infographic-generator](skills/infographic-generator/) | Build infographic PNGs from any topic — bring your brand book and reference images | Node.js + Playwright only |
 | [video-performance-analyzer](skills/video-performance-analyzer/) | Analyze short-form videos for transcript, performance scoring, and repurposing ideas | `GEMINI_API_KEY` |
@@ -46,6 +47,14 @@ JINA_API_KEY=your_jina_key
 ```
 
 ## Per-Skill Details
+
+### Lightning Lesson Workflow Scorecard
+
+Bring an AI workflow idea (or a list of them) and the skill interviews you through the framework from the *Choose AI Workflows Worth Automating* lightning lesson: map the steps, check whether an agent can own it, then put a real number on it (capacity, cash, risk, time; cost to build and run; payback). It finishes by writing an interactive HTML scorecard filled with your answers that you can keep editing, print, or paste into a sponsor update. Ask your agent: "Help me score this use case."
+
+```bash
+npx skills add reymerekar7/rm-skills --skill ll-workflow-scorecard
+```
 
 ### Workflow Scorecard
 
