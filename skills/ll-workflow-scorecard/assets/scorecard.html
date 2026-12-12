@@ -15,6 +15,10 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spa
 h1{font-size:40px}h1 em,h2 em{color:var(--gold);font-style:italic}
 h2{font-size:28px;margin-bottom:6px}
 .sub{color:var(--muted);max-width:780px;margin-top:8px}
+#title,#orgLine{outline:none;border-bottom:1px dashed transparent;cursor:text}#title:hover,#orgLine:hover,#title:focus,#orgLine:focus{border-bottom-color:var(--line)}
+.guide{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin:28px 0 0}
+.guide summary{cursor:pointer;font-weight:700}.guide ol{margin:10px 0 8px 20px}.guide li{margin:4px 0}.guide p{color:var(--ink2);font-size:14px}
+@media print{.guide{display:none}}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:14px}
@@ -103,8 +107,8 @@ ul.open{padding-left:18px;margin-top:6px}ul.open li{margin-bottom:4px}
 <div class="wrap">
   <div class="top">
     <div>
-      <div class="step" id="orgLine"></div>
-      <h1 id="title"></h1>
+      <div class="step" id="orgLine" contenteditable="plaintext-only" spellcheck="false" title="Click to edit: your team or company"></div>
+      <h1 id="title" contenteditable="plaintext-only" spellcheck="false" title="Click to rename"></h1>
       <p class="sub">Map it, check whether an agent can own it, put a number on it, then rank. Everything you type saves in this browser only. Nothing is sent anywhere.</p>
     </div>
     <div class="btns">
@@ -113,6 +117,19 @@ ul.open{padding-left:18px;margin-top:6px}ul.open li{margin-bottom:4px}
       <button class="btn ghost" id="resetBtn" title="Throw away edits and go back to the version you were given">Reset</button>
     </div>
   </div>
+  <details class="guide" id="guide">
+    <summary>How to fill this in</summary>
+    <ol>
+      <li><b>Name it.</b> Click the title and the line above it to rename them.</li>
+      <li><b>List your ideas</b> in the table, one row each: how often it runs (in any unit), minutes a run, and the three checks. Unsure? Leave it at <b>?</b>; the verdict says what's missing.</li>
+      <li><b>Pick one to go deep on.</b> Favor the shortlisted idea with the most hours a week. A ⚠ means there's little time at stake, so it only pays off if it saves cash or stops losses.</li>
+      <li><b>Map its steps</b> with rough minutes, and label each one plain software, AI or a person. Rules are plain software, not AI.</li>
+      <li><b>Answer the four checks</b> to get a verdict: the agent owns it, drafts it, or not yet.</li>
+      <li><b>Put a number on it.</b> Start with hours, then each money lever: how it lands, the math, and a metric to track. Then build cost, run cost and payback.</li>
+      <li><b>Write down assumptions and open questions</b>, then use <b>Copy summary</b> or <b>Print / PDF</b> to share it.</li>
+    </ol>
+    <p><b>Rules of thumb:</b> use rough numbers, and take the low end for benefits and the high end for costs. Count a lever only if a real cost goes away: half a person freed doesn't cancel a hire. "Never pays back" is a useful answer. Your edits save in this browser, for this file only.</p>
+  </details>
 
   <!-- SHORTLIST -->
   <section>
@@ -151,7 +168,7 @@ const blank=n=>({name:n||'',owner:'',reviewer:'',runs:null,per:'week',min:null,v
   build:null,runCost:null,weeks:null,assumptions:[],open:[]});
 const FALLBACK={title:'My AI workflow shortlist',org:'',workflows:[blank('')]};
 const SRC=DATA||FALLBACK;
-let h=0;const js=JSON.stringify(SRC);for(let i=0;i<js.length;i++)h=(h*31+js.charCodeAt(i))|0;
+let h=0;const js=location.pathname+JSON.stringify(SRC);for(let i=0;i<js.length;i++)h=(h*31+js.charCodeAt(i))|0;
 const KEY='ll-wsc-'+(h>>>0).toString(36);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function norm(w){const b=blank();const o=Object.assign(b,w);o.hours=Object.assign(blank().hours,w.hours||{});
@@ -254,7 +271,7 @@ const LEV=[
 function seg(key,val,labels){return `<div class="seg" data-k="${key}">`+[3,2,1].map((n,i)=>`<button data-v="${n}" class="${+val===n?'on':''}">${labels[i]}</button>`).join('')+`</div>`}
 function renderDetail(){
   const w=S.workflows[sel];if(!w){$('#detail').innerHTML='';return}
-  const nm=w.name?esc(w.name):'this workflow';
+  const nm=w.name?esc(w.name):'Your workflow';
   $('#detail').innerHTML=`
   <section>
     <div class="step">Step 01 · Map it</div>
@@ -405,6 +422,12 @@ function renderComputed(){const w=S.workflows[sel];if(!w||!$('#kNet'))return;
    +`<div><b>${fmt$(m.value)}</b> − <b>${m.run==null?'?':fmt$(m.run)}</b> to run <span class="eq">= ${m.yearNet==null?'?':fmt$(m.yearNet)} net a year</span></div>`+pbl;
 }
 function renderAll(){$('#title').innerHTML=esc(S.title||'My AI workflow shortlist');$('#orgLine').textContent=S.org?S.org:'AI workflow scorecard';renderTable();renderDetail()}
+/* rename in place; open the how-to when the page starts blank */
+[['#title','title'],['#orgLine','org']].forEach(([s,f])=>{const el=$(s);
+  el.addEventListener('input',()=>{S[f]=el.textContent.trim();save()});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}});
+  el.addEventListener('blur',()=>{if(!el.textContent.trim())renderAll()})});
+if(!DATA)$('#guide').open=true;
 
 /* ---------- summary / copy ---------- */
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).finally(()=>{const x=$('#toast');x.classList.add('on');setTimeout(()=>x.classList.remove('on'),1200)})}

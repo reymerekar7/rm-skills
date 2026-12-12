@@ -2,6 +2,8 @@
 
 Bring an AI workflow idea, or a list of them, and Claude interviews you through the framework from the *Choose AI Workflows Worth Automating* lightning lesson. At the end it builds an interactive scorecard page from your answers that you can keep editing and take to a sponsor.
 
+Rather not chat? The same page also works on its own: [download the blank scorecard](#fill-it-in-yourself-no-chat), open it in a browser and fill it in.
+
 The framework:
 
 1. **Map it.** List the steps a person does today and label each one: plain software, AI, or a person's judgment.
@@ -73,6 +75,29 @@ Rough numbers and job titles are fine. When you don't know something, Claude sug
 
 Say "show me an example" and Claude builds the bundled example straight away: a small creator business with four ideas and a deep dive on monthly revenue reconciliation. Or give it your idea names and type of business, and it will make a clearly labeled example around them without asking for real numbers.
 
+## Fill it in yourself (no chat)
+
+The scorecard is a single HTML file you can open in any browser and fill in yourself. You don't need Claude or an install.
+
+Download the blank page:
+
+```bash
+curl -O https://raw.githubusercontent.com/reymerekar7/rm-skills/main/skills/ll-workflow-scorecard/assets/scorecard.html
+```
+
+Or, on GitHub, open [`assets/scorecard.html`](assets/scorecard.html) and click **Download raw file**. If you installed the skill, it's already at `.claude/skills/ll-workflow-scorecard/assets/scorecard.html`.
+
+Open it in your browser. A **How to fill this in** panel at the top walks you through it:
+
+1. Click the title to rename the page.
+2. List your ideas in the table and pick one to go deep on.
+3. Map its steps, answer the four checks, then put a number on it.
+4. Share it with **Copy summary** or **Print / PDF**.
+
+The scores, verdict, hours and payback update as you type. What you lose without the chat is the probing: nobody pushes back on optimistic numbers. Use the rules of thumb in the panel, and take the low end for benefits and the high end for costs.
+
+Your edits save in your browser for that file. Keep one file per shortlist, and if you move or rename the file, it starts blank again, so print or copy the summary before you do.
+
 ## The scorecard page
 
 One self-contained HTML file that works offline and sends nothing anywhere.
@@ -103,5 +128,5 @@ The schema is documented in `SKILL.md`, and `assets/example-answers.json` is a c
 |---|---|
 | `SKILL.md` | The interview Claude follows |
 | `scripts/build_scorecard.py` | Checks the answers JSON and fills in the page |
-| `assets/scorecard-template.html` | The interactive page template |
+| `assets/scorecard.html` | The interactive page: blank on its own, filled in by the build script |
 | `assets/example-answers.json` | The bundled example |

@@ -32,6 +32,8 @@ If they want to see how it works, are demoing or testing the skill, or would rat
 - **Show the bundled example.** Build `assets/example-answers.json` straight away: a creator business with four ideas and a deep dive on monthly reconciliation. It takes about 30 seconds.
 - **Make an example around their ideas.** Ask only for the idea names and the kind of business. Then fill in plausible, conservative numbers yourself, and follow every rule below as if the numbers were real (same math, same verdicts, same honesty about payback). Put "(example)" in the title. Make the first assumption "EXAMPLE DATA: every number here is illustrative". Add open questions naming what they'd need to find out to make it real.
 
+If they'd rather not chat at all, point them to the blank page instead: copy `assets/scorecard.html` into their current folder and open it. It has a "How to fill this in" guide at the top and works with no further help from you.
+
 Either way, walk them through the result briefly: why each idea ranked where it did, the verdict, and where the money comes from. That's how they learn the framework. "Never invent numbers" applies to real scorecards, not ones clearly labeled as examples.
 
 ## The interview

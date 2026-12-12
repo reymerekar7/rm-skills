@@ -5,7 +5,7 @@ Usage:
     python3 build_scorecard.py <answers.json> <output.html>
 
 The JSON follows the schema in SKILL.md. The template lives at
-../assets/scorecard-template.html relative to this script. Standard library only.
+../assets/scorecard.html relative to this script. Standard library only.
 """
 import json
 import sys
@@ -60,9 +60,9 @@ def main():
     problems = check(data)
     if problems:
         sys.exit("Fix these before building:\n- " + "\n- ".join(problems))
-    template = (Path(__file__).resolve().parent.parent / "assets" / "scorecard-template.html").read_text()
+    template = (Path(__file__).resolve().parent.parent / "assets" / "scorecard.html").read_text()
     if PLACEHOLDER not in template:
-        sys.exit("Template placeholder not found; is assets/scorecard-template.html intact?")
+        sys.exit("Template placeholder not found; is assets/scorecard.html intact?")
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     out.write_text(template.replace(PLACEHOLDER, blob, 1))
     print(f"Wrote {out} ({len(data['workflows'])} workflow(s))")
