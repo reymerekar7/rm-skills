@@ -25,14 +25,19 @@ section{background:var(--card);border:1px solid var(--line);border-radius:16px;p
 .hint{color:var(--muted);font-size:14px;margin-bottom:16px}
 input[type=text],input[type=number],select,textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
-textarea{min-height:64px;resize:vertical}
-table{width:100%;border-collapse:collapse;min-width:900px}
+textarea{min-height:64px;resize:vertical;line-height:1.45}
+textarea.auto{min-height:0;resize:none;overflow:hidden;display:block}
+textarea.list{min-height:120px;resize:none;overflow:hidden}
+table{width:100%;border-collapse:collapse;min-width:980px}
+table.sc{table-layout:fixed}
+table.sc input,table.sc select{font-size:14px;padding:7px 8px}
+table.sc select{padding-right:4px}
 .tscroll{overflow-x:auto;margin:0 -6px;padding:0 6px}
 th{font:700 11px Inter,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 td{padding:8px 6px;border-bottom:1px solid #eee8dc;vertical-align:middle}
 tr.sel td{background:#fbf4e2}
 tr.row{cursor:pointer}
-td.num input{width:80px}
+td.num input{width:100%}
 .score{font:700 20px "JetBrains Mono",ui-monospace,monospace;color:var(--gold);white-space:nowrap}
 .score small{font-size:12px;color:var(--muted)}
 .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -40,9 +45,10 @@ td.num input{width:80px}
 .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px}
 .rules{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:end}
 label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:4px}
-.steps .srow{display:grid;grid-template-columns:28px 1.6fr 80px 1.1fr 1.4fr 28px;gap:8px;align-items:center;margin-bottom:8px}
+.steps .srow{display:grid;grid-template-columns:28px 1fr 70px 228px 1.15fr 28px;gap:8px;align-items:start;margin-bottom:8px}
+.steps .srow .k,.steps .srow .x{padding-top:8px}
 .steps .k{font:700 13px "JetBrains Mono",ui-monospace,monospace;color:var(--muted)}
 .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#eee8dc;margin-top:14px}
 .bar i{display:block;height:100%}
@@ -60,16 +66,24 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bo
 .rung h3{font-size:19px}.rung p{font-size:14px;color:var(--muted)}
 .warn{border:1px solid var(--warn);background:#fdf3e3;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:10px;display:none}
 .warn.on{display:block}
+.swnote{font-size:14px;color:var(--ink2);margin-top:12px;padding-left:12px;border-left:3px solid var(--sw)}
+.swnote:empty{display:none}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 .kpi .k{font:700 11px Inter,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .kpi .v{font:600 28px "Playfair Display",Georgia,serif;color:var(--gold)}
 .kpi.bad .v{color:var(--bad)}
 .note{font-style:italic;color:var(--ink2);margin-top:10px}
+.formula{border:1px dashed var(--line);border-radius:12px;padding:12px 16px;margin-top:12px;font:500 14px/1.75 "JetBrains Mono",ui-monospace,monospace;color:var(--ink2)}
+.formula .fk{font:700 11px Inter,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.formula b{color:var(--ink)}
+.formula .eq{color:var(--gold);font-weight:700}
+.formula .bad{color:var(--bad);font-weight:700}
 .lever{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;display:grid;grid-template-columns:110px 1fr 150px;gap:14px;align-items:start}
 .lever .kd{font:700 12px Inter,system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);padding-top:6px}
 .lever .q{font:italic 600 16px "Playfair Display",Georgia,serif;margin-bottom:6px}
-.lever .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lever .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:start}
+.lever .two.one{grid-template-columns:1fr}
 .lever .amt label{font-size:12px;color:var(--muted)}
 .lever .type{font:700 11px Inter,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
 .sponsor{background:var(--ink);color:#fff;border-radius:14px;padding:18px 22px;margin-top:16px;font:italic 400 19px/1.5 "Playfair Display",Georgia,serif}
@@ -78,7 +92,7 @@ ul.open{padding-left:18px;margin-top:6px}ul.open li{margin-bottom:4px}
 .foot{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
-@media (max-width:820px){.grid2,.grid3,.kpis{grid-template-columns:1fr}.lever{grid-template-columns:1fr}.steps .srow{grid-template-columns:24px 1fr 70px;}.steps .srow .wide{grid-column:2/-1}}
+@media (max-width:820px){.grid2,.grid3,.kpis{grid-template-columns:1fr}.lever{grid-template-columns:1fr}.lever .two{grid-template-columns:1fr}.steps .srow{grid-template-columns:24px 1fr 70px 28px}.steps .srow .x{grid-column:4;grid-row:1}.steps .srow select,.steps .srow .wide{grid-column:2/4}.wrap{padding:24px 14px 60px}section{padding:20px 16px}h1{font-size:32px}}
 @media print{.btns,.x,.addbtn{display:none}body{background:#fff}section{break-inside:avoid}}
 </style>
 </head>
@@ -102,8 +116,9 @@ ul.open{padding-left:18px;margin-top:6px}ul.open li{margin-bottom:4px}
     <div class="step">The scorecard</div>
     <h2>Rank every idea <em>before anyone builds one</em></h2>
     <p class="hint">Jot ideas down as rows. Runs a week and minutes a run score themselves; pick the other three. Click a row to open its detail below.</p>
-    <div class="tscroll"><table>
-      <thead><tr><th style="width:24%">Workflow</th><th>Runs / wk</th><th>Min / run</th><th>Varies</th><th>Data</th><th>Reviewer</th><th>Score</th><th>Verdict</th><th></th></tr></thead>
+    <div class="tscroll"><table class="sc">
+      <colgroup><col><col style="width:72px"><col style="width:72px"><col style="width:162px"><col style="width:142px"><col style="width:148px"><col style="width:64px"><col style="width:116px"><col style="width:30px"></colgroup>
+      <thead><tr><th>Workflow</th><th>Runs / wk</th><th>Min / run</th><th>Varies</th><th>Data</th><th>Reviewer</th><th>Score</th><th>Verdict</th><th></th></tr></thead>
       <tbody id="scBody"></tbody>
     </table></div>
     <div class="rules">
@@ -127,7 +142,7 @@ const DATA = /*__SCORECARD_DATA__*/null;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const blank=n=>({name:n||'',owner:'',reviewer:'',runs:null,min:null,vary:0,data:0,rev:0,ask:0,steps:[],
-  hours:{agentMin:null,share:50,review:0,rate:null},
+  hours:{agentMin:null,share:null,review:null,rate:null},
   levers:{capacity:{how:'',math:'',metric:'',amount:0},cash:{how:'',math:'',metric:'',amount:0},risk:{how:'',math:'',metric:'',amount:0},time:{how:'',metric:''}},
   build:null,runCost:null,weeks:null,assumptions:[],open:[]});
 const FALLBACK={title:'My AI workflow shortlist',org:'',workflows:[blank('')]};
@@ -141,6 +156,13 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S){S=clone(SRC)}S.workflows=(S.workflows&&S.workflows.length?S.workflows:[blank('')]).map(norm);
 let sel=Math.min(Math.max(0,+SRC.focus||0),S.workflows.length-1);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* text boxes grow to fit, so nothing is ever cut off */
+const grow=el=>{el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'};
+function growAll(root=document){$$('textarea.auto,textarea.list',root).forEach(el=>{grow(el);if(el.dataset.g)return;el.dataset.g=1;
+  el.addEventListener('input',()=>grow(el));
+  if(el.classList.contains('one'))el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})})}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>$$('textarea.auto,textarea.list').forEach(grow),120)});
+addEventListener('beforeprint',()=>$$('textarea.auto,textarea.list').forEach(grow));
 
 /* ---------- scoring ---------- */
 const bandRuns=v=>v==null||v===''?0:v>50?3:v>=10?2:1;
@@ -188,11 +210,11 @@ const opt=(v,labels)=>`<option value="0" ${!+v?'selected':''}>?</option>`+[3,2,1
 function renderTable(){
   const order=S.workflows.map((w,i)=>({w,i,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s));
   $('#scBody').innerHTML=order.map(({w,i,s})=>{const v=verdict(w);return `<tr class="row ${i===sel?'sel':''}" data-i="${i}">
-    <td><input type="text" data-f="name" value="${esc(w.name)}" placeholder="e.g. Vendor invoice exceptions"></td>
+    <td><input type="text" data-f="name" value="${esc(w.name)}" title="${esc(w.name)}" placeholder="e.g. Vendor invoice exceptions"></td>
     <td class="num"><input type="number" min="0" data-f="runs" value="${w.runs??''}" placeholder="?"></td>
     <td class="num"><input type="number" min="0" data-f="min" value="${w.min??''}" placeholder="?"></td>
-    <td><select data-f="vary">${opt(w.vary,['Mostly same','Some patterns','Every case differs'])}</select></td>
-    <td><select data-f="data">${opt(w.data,['In systems','Partly','In heads / scans'])}</select></td>
+    <td><select data-f="vary">${opt(w.vary,['Mostly same','Some patterns','Each case differs'])}</select></td>
+    <td><select data-f="data">${opt(w.data,['In systems','Partly','Heads / scans'])}</select></td>
     <td><select data-f="rev">${opt(w.rev,['Named person','In theory','Nobody'])}</select></td>
     <td class="score">${s.inc?'?':s.s}<small>/15</small></td>
     <td><span class="pill ${v[0]}" title="${esc(v[2])}">${v[1]}</span></td>
@@ -208,8 +230,8 @@ function renderTable(){
 /* ---------- detail for the selected workflow ---------- */
 const WHO=[['sw','Plain software'],['ai','AI does the heavy lifting'],['person','Person’s judgment'],['unk','Not sure yet']];
 const LEV=[
- ['capacity','Capacity','What would this capacity cost to get any other way?','A hire in the plan, overtime, contractors, a growing backlog. Count it only if that cost is real.','cost avoided'],
- ['cash','Cash','Does faster or cleaner work keep money in the business, or bring it in sooner?','Discounts, late fees, faster billing or collections, fewer write-offs, deals won by being quicker.','saved'],
+ ['capacity','Capacity','What would this capacity cost to get any other way?','A hire in the plan (only if it frees most of a person), overtime, temps or contractors you’d stop paying. Count it only if that cost really goes away.','cost avoided'],
+ ['cash','Cash','Does faster or cleaner work keep money in the business, or bring it in sooner?','Early-payment discounts, late fees, chargebacks and dispute fees, faster billing or collections, fewer write-offs, deals won by being quicker.','saved'],
  ['risk','Risk','How bad is it when this goes wrong, and who feels it downstream?','How often it goes wrong × what it costs each time × the share the agent would catch.','loss prevented'],
 ];
 function seg(key,val,labels){return `<div class="seg" data-k="${key}">`+[3,2,1].map((n,i)=>`<button data-v="${n}" class="${+val===n?'on':''}">${labels[i]}</button>`).join('')+`</div>`}
@@ -220,10 +242,10 @@ function renderDetail(){
   <section>
     <div class="step">Step 01 · Map it</div>
     <h2>${nm}: <em>who or what should do each step?</em></h2>
-    <p class="hint">Write the steps a person does today, in order, with rough minutes. Label each one. Not every step needs AI: rules are plain software.</p>
-    <div class="grid3" style="margin-bottom:14px">
-      <div><label class="f">Who owns the outcome</label><input type="text" data-w="owner" value="${esc(w.owner)}" placeholder="Name or role"></div>
-      <div><label class="f">Who reviews the agent’s output</label><input type="text" data-w="reviewer" value="${esc(w.reviewer)}" placeholder="Name or role, with time for it"></div>
+    <p class="hint">Write the steps a person does today, in order, with rough minutes. Label each one. Not every step needs AI: rules are plain software. The agent can still run those with a tool call, it just doesn’t have to think about them.</p>
+    <div class="grid3" style="margin-bottom:14px;align-items:start">
+      <div><label class="f">Who owns the outcome</label><textarea class="auto one" rows="1" data-w="owner" placeholder="Name or role">${esc(w.owner)}</textarea></div>
+      <div><label class="f">Who reviews the agent’s output</label><textarea class="auto one" rows="1" data-w="reviewer" placeholder="Name or role, with time for it">${esc(w.reviewer)}</textarea></div>
       <div><label class="f">Total minutes a run (from the steps)</label><input type="text" id="stepTot" disabled></div>
     </div>
     <div class="steps" id="steps"></div>
@@ -249,6 +271,7 @@ function renderDetail(){
           <div class="rung not" data-r="not"><h3><em>Not yet</em></h3><p id="whyNot">Fix the weakest check, then come back.</p></div>
         </div>
         <div class="warn" id="resist"></div>
+        <p class="swnote" id="swNote"></p>
       </div>
     </div>
   </section>
@@ -259,7 +282,7 @@ function renderDetail(){
     <p class="hint">Only count the minutes in the steps the agent actually touches. Be conservative on the share it handles; a sponsor forgives an estimate you beat.</p>
     <div class="grid3">
       <div><label class="f">Runs a week</label><input type="number" min="0" data-w="runs" value="${w.runs??''}"></div>
-      <div><label class="f">Minutes a run in the steps it takes over (software + AI)</label><input type="number" min="0" data-h="agentMin" value="${w.hours.agentMin??''}"></div>
+      <div><label class="f">Minutes a run in the steps it takes over (software it calls + AI)</label><input type="number" min="0" data-h="agentMin" value="${w.hours.agentMin??''}"></div>
       <div><label class="f">Share of those minutes the agent handles (%)</label><input type="number" min="0" max="100" data-h="share" value="${w.hours.share??''}"></div>
       <div><label class="f">Review minutes a run (required)</label><input type="number" min="0" data-h="review" value="${w.hours.review??''}"></div>
       <div><label class="f">Loaded hourly cost ($)</label><input type="number" min="0" data-h="rate" value="${w.hours.rate??''}"></div>
@@ -267,8 +290,9 @@ function renderDetail(){
     <div class="kpis">
       <div class="kpi"><div class="k">Net minutes saved a run</div><div class="v" id="kNet">–</div></div>
       <div class="kpi"><div class="k">Hours of capacity a year</div><div class="v" id="kHrs">–</div></div>
-      <div class="kpi"><div class="k">At loaded cost (a yardstick)</div><div class="v" id="kCap">–</div></div>
+      <div class="kpi"><div class="k">Yardstick: what those hours cost</div><div class="v" id="kCap">–</div></div>
     </div>
+    <div class="formula" id="fHrs"></div>
     <p class="note">Everyone still gets paid the same, so hours only become money once they land somewhere. Follow them below.</p>
 
     <h2 style="margin-top:26px">Where the money <em>actually shows up</em></h2>
@@ -276,20 +300,20 @@ function renderDetail(){
     ${LEV.map(([k,label,q,help,type])=>`<div class="lever">
       <div class="kd">${label}</div>
       <div><div class="q">${q}</div>
-        <textarea data-l="${k}.how" placeholder="${esc(help)}">${esc(w.levers[k].how)}</textarea>
-        <div class="two"><input type="text" data-l="${k}.math" value="${esc(w.levers[k].math)}" placeholder="The math, e.g. 1 hire × $70K loaded"><input type="text" data-l="${k}.metric" value="${esc(w.levers[k].metric)}" placeholder="Metric you’d track"></div></div>
+        <textarea class="auto" rows="2" data-l="${k}.how" placeholder="${esc(help)}">${esc(w.levers[k].how)}</textarea>
+        <div class="two"><textarea class="auto one" rows="1" data-l="${k}.math" placeholder="The math, e.g. 1 hire × $70K loaded">${esc(w.levers[k].math)}</textarea><textarea class="auto one" rows="1" data-l="${k}.metric" placeholder="Metric you’d track">${esc(w.levers[k].metric)}</textarea></div></div>
       <div class="amt"><label>A year ($)</label><input type="number" min="0" data-l="${k}.amount" value="${w.levers[k].amount||''}" placeholder="0"><div class="type">${type}</div></div>
     </div>`).join('')}
     <div class="lever">
       <div class="kd">Time</div>
       <div><div class="q">Who downstream gets their time back?</div>
-        <textarea data-l="time.how" placeholder="Cycle time, month-end close, fewer escalations. Real, but tracked rather than counted.">${esc(w.levers.time.how)}</textarea>
-        <div class="two"><input type="text" data-l="time.metric" value="${esc(w.levers.time.metric)}" placeholder="Metric you’d track, e.g. days to resolve"><span></span></div></div>
+        <textarea class="auto" rows="2" data-l="time.how" placeholder="Cycle time, month-end close, fewer escalations. Real, but tracked rather than counted.">${esc(w.levers.time.how)}</textarea>
+        <div class="two one"><textarea class="auto one" rows="1" data-l="time.metric" placeholder="Metric you’d track, e.g. days to resolve">${esc(w.levers.time.metric)}</textarea></div></div>
       <div class="amt"><div class="type" style="margin-top:28px">Tracked, not counted</div></div>
     </div>
     <div class="grid3" style="margin-top:16px">
       <div><label class="f">Cost to build ($)</label><input type="number" min="0" data-w="build" value="${w.build??''}"></div>
-      <div><label class="f">Cost to run a year ($): models, monitoring, review</label><input type="number" min="0" data-w="runCost" value="${w.runCost??''}"></div>
+      <div><label class="f">Cost to run a year ($): models, hosting, monitoring, not review time</label><input type="number" min="0" data-w="runCost" value="${w.runCost??''}"></div>
       <div><label class="f">Weeks to first release</label><input type="number" min="0" data-w="weeks" value="${w.weeks??''}"></div>
     </div>
     <div class="kpis">
@@ -297,6 +321,7 @@ function renderDetail(){
       <div class="kpi"><div class="k">Net of running cost</div><div class="v" id="kNetY">–</div></div>
       <div class="kpi" id="kPbBox"><div class="k">Payback</div><div class="v" id="kPb">–</div></div>
     </div>
+    <div class="formula" id="fPb"></div>
     <div class="sponsor" id="sponsor"></div>
     <div style="margin-top:10px"><button class="btn ghost" id="copySent">Copy the sponsor sentence</button></div>
   </section>
@@ -304,23 +329,24 @@ function renderDetail(){
   <section>
     <div class="step">Before you take it to your sponsor</div>
     <div class="grid2">
-      <div><h2 style="font-size:22px">Assumptions</h2><p class="hint">One per line. These are the numbers to check first.</p><textarea data-arr="assumptions" style="min-height:120px">${esc(w.assumptions.join('\n'))}</textarea></div>
-      <div><h2 style="font-size:22px">Open questions</h2><p class="hint">One per line, with who can answer it.</p><textarea data-arr="open" style="min-height:120px">${esc(w.open.join('\n'))}</textarea></div>
+      <div><h2 style="font-size:22px">Assumptions</h2><p class="hint">One per line. These are the numbers to check first.</p><textarea class="list" data-arr="assumptions">${esc(w.assumptions.join('\n'))}</textarea></div>
+      <div><h2 style="font-size:22px">Open questions</h2><p class="hint">One per line, with who can answer it.</p><textarea class="list" data-arr="open">${esc(w.open.join('\n'))}</textarea></div>
     </div>
   </section>`;
-  renderSteps();bindDetail();renderComputed();
+  renderSteps();bindDetail();renderComputed();growAll($('#detail'));
 }
 function renderSteps(){const w=S.workflows[sel];
   $('#steps').innerHTML=w.steps.map((s,i)=>`<div class="srow" data-i="${i}">
     <span class="k">${String.fromCharCode(65+i)}</span>
-    <input type="text" data-s="name" value="${esc(s.name)}" placeholder="What the person does">
+    <textarea class="auto one" rows="1" data-s="name" placeholder="What the person does">${esc(s.name)}</textarea>
     <input type="number" min="0" data-s="min" value="${s.min??''}" placeholder="min">
     <select data-s="who">${WHO.map(([v,l])=>`<option value="${v}" ${s.who===v?'selected':''}>${l}</option>`).join('')}</select>
-    <input class="wide" type="text" data-s="note" value="${esc(s.note)}" placeholder="Why (e.g. pure rules, AI drafts / person sends)">
+    <textarea class="auto one wide" rows="1" data-s="note" placeholder="Why (e.g. pure rules, AI drafts / person sends)">${esc(s.note)}</textarea>
     <button class="x" title="Remove step">×</button></div>`).join('')||'<p class="hint">No steps yet. Add the first one.</p>';
   $$('#steps .srow').forEach(r=>{const i=+r.dataset.i;
     $$('[data-s]',r).forEach(el=>el.addEventListener('input',()=>{const f=el.dataset.s;w.steps[i][f]=f==='min'?num(el.value):el.value;save();renderComputed()}));
     $('.x',r).onclick=()=>{w.steps.splice(i,1);save();renderSteps();renderComputed()}});
+  growAll($('#steps'));
 }
 function bindDetail(){const w=S.workflows[sel];
   $$('[data-w]').forEach(el=>el.addEventListener('input',()=>{const f=el.dataset.w;w[f]=el.type==='number'?num(el.value):el.value;save();renderComputed();if(f==='runs')renderTable()}));
@@ -337,6 +363,9 @@ function renderComputed(){const w=S.workflows[sel];if(!w||!$('#kNet'))return;
   $('#bSw').style.width=(T?tot.sw/T*100:0)+'%';$('#bAi').style.width=(T?tot.ai/T*100:0)+'%';$('#bPj').style.width=(T?tot.person/T*100:0)+'%';
   $('#legend').innerHTML=`<span><i class="dot" style="background:var(--sw)"></i>Plain software <b>${tot.sw}</b></span><span><i class="dot" style="background:var(--ai)"></i>AI does the heavy lifting <b>${tot.ai}</b></span><span><i class="dot" style="background:var(--pj)"></i>Person’s judgment <b>${tot.person}</b></span>${tot.unk?`<span>Not sure <b>${tot.unk}</b></span>`:''}<span>of <b>${T}</b> min</span>`;
   const [r,why]=own(w);$$('.rung').forEach(x=>x.classList.toggle('on',x.dataset.r===r));if(why)$('#whyNot').textContent=why;
+  const L=w.steps.map((s,i)=>({k:String.fromCharCode(65+i),who:s.who})), swk=L.filter(x=>x.who==='sw').map(x=>x.k);
+  const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  $('#swNote').textContent=swk.length?`Step${swk.length>1?'s':''} ${lst(swk)} ${swk.length>1?'are':'is'} plain software. The agent can own ${swk.length>1?'those':'that'} either way by making a tool call, the same way every time. The verdict above is about the steps that need AI.`:'';
   const rs=$('#resist');rs.classList.toggle('on',+w.ask===1||+w.ask===2);
   rs.innerHTML=+w.ask===2?'<b>Expect resistance.</b> Only management asked for it, so plan how the gains reach the people doing the work.':'<b>Expect resistance.</b> Nobody asked for it, so the people doing the work have no reason to use it yet.';
   const m=money(w);
@@ -345,6 +374,18 @@ function renderComputed(){const w=S.workflows[sel];if(!w||!$('#kNet'))return;
   $('#kPb').textContent=pbText(m.pb);$('#kPbBox').classList.toggle('bad',m.pb!=null&&(!isFinite(m.pb)||m.pb>24));
   $('#kValBox').classList.toggle('bad',m.run!=null&&m.value<m.run);
   $('#sponsor').innerHTML=sentence(w);
+  const H=w.hours,q=v=>v==null?'?':v,r1=v=>v==null?'?':+(+v).toFixed(1),hr=m.hrs==null?'?':Math.round(m.hrs).toLocaleString();
+  $('#fHrs').innerHTML='<div class="fk">How the number is built</div>'
+   +`<div>(<b>${q(num(H.agentMin))}</b> min × <b>${q(num(H.share))}%</b>) − <b>${q(num(H.review))}</b> min review <span class="eq">= ${r1(m.net)} min saved a run</span></div>`
+   +`<div><b>${r1(m.net)}</b> min × <b>${q(num(w.runs))}</b> runs a week × 52 ÷ 60 <span class="eq">= ${hr} hours a year</span>${m.hrs!=null&&m.hrs>=90?` <span style="color:var(--muted)">(÷ 1,800 ≈ ${+(m.hrs/1800).toFixed(1)} of a person)</span>`:''}</div>`
+   +`<div><b>${hr}</b> hours × <b>${num(H.rate)==null?'?':'$'+num(H.rate)}</b>/hr <span class="eq">= ${m.cap==null?'?':fmt$(m.cap)} yardstick</span>, not part of the value below</div>`;
+  const vb=[['capacity','capacity'],['cash','cash'],['risk','risk']].map(([k,l])=>`<b>${fmt$(m.lv[k])}</b> ${l}`).join(' + ');
+  let pbl;if(m.build==null||m.yearNet==null)pbl='<div>Add the build and run costs to see payback.</div>';
+  else if(!isFinite(m.pb))pbl=`<div><span class="bad">Net is ${fmt$(m.yearNet)} a year, so it never pays back.</span> It needs more volume or a lower run cost.</div>`;
+  else pbl=`<div><b>${fmt$(m.build)}</b> build ÷ <b>${fmt$(m.yearNet)}</b> net × 12 <span class="eq">= ${pbText(m.pb).replace('~','about ')} to pay back</span></div>`;
+  $('#fPb').innerHTML='<div class="fk">How the number is built</div>'
+   +`<div>${vb} <span class="eq">= ${fmt$(m.value)} value a year</span></div>`
+   +`<div><b>${fmt$(m.value)}</b> − <b>${m.run==null?'?':fmt$(m.run)}</b> to run <span class="eq">= ${m.yearNet==null?'?':fmt$(m.yearNet)} net a year</span></div>`+pbl;
 }
 function renderAll(){$('#title').innerHTML=esc(S.title||'My AI workflow shortlist');$('#orgLine').textContent=S.org?S.org:'AI workflow scorecard';renderTable();renderDetail()}
 
@@ -358,7 +399,7 @@ function summary(){const L=[`# ${S.title||'AI workflow shortlist'}`,''];
     if(w.assumptions.length)L.push('','Assumptions:',...w.assumptions.map(a=>'- '+a));if(w.open.length)L.push('','Open questions:',...w.open.map(a=>'- '+a))});
   return L.join('\n')}
 $('#copyBtn').onclick=()=>copy(summary());
-$('#resetBtn').onclick=()=>{if(confirm('Throw away your edits and go back to the original?')){localStorage.removeItem(KEY);S=clone(SRC);S.workflows=(S.workflows&&S.workflows.length?S.workflows:[blank('')]).map(norm);sel=0;renderAll()}};
+$('#resetBtn').onclick=()=>{if(confirm('Throw away your edits and go back to the original?')){localStorage.removeItem(KEY);S=clone(SRC);S.workflows=(S.workflows&&S.workflows.length?S.workflows:[blank('')]).map(norm);sel=Math.min(Math.max(0,+SRC.focus||0),S.workflows.length-1);renderAll()}};
 $('#addWf').onclick=()=>{S.workflows.push(blank(''));sel=S.workflows.length-1;save();renderAll();const r=$(`#scBody tr[data-i="${sel}"] input`);if(r)r.focus()};
 renderAll();
 })();

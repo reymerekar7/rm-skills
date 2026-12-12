@@ -36,12 +36,12 @@ Ask what they want to automate and who does the work today. If they have several
 For the chosen workflow, ask:
 - "Walk me through the last time this happened, start to finish. What kicked it off?"
 - The steps in order, with rough minutes for each.
-- Which steps are pure rules (same input → same output)? Those are **plain software**, not AI.
+- Which steps are pure rules (same input → same output)? Those are **plain software**, not AI. The agent can still own them by making a tool call (write to the ERP, run the match rule), the same way every time. It just doesn't need to reason about them.
 - Which steps involve reading messy inputs, drafting, or finding a reason? That's where **AI does the heavy lifting**.
 - Which steps need authority or judgment that should stay human (approving, paying, sending to a customer)? Those stay with a **person**.
 - "What happens when a case doesn't fit the normal path?" Exceptions matter more than the happy path.
 
-Point out anything they're over-reaching on: "Steps B and C are rules. You don't need an agent there, a script will do."
+Point out anything they're over-reaching on: "Steps B and C are rules. They don't need AI reasoning. The agent can run them with a tool call, or a script can." Owning a step doesn't mean thinking hard about it.
 
 ### 2. Can an agent own it?
 
@@ -63,6 +63,8 @@ Probe the reviewer hard. Ask "Who exactly? Do they have time to look at every ru
 - Variation, data and reviewer all score 3, *and* a mistake doesn't reach a customer or move money unchecked → **Agent owns it** (a person spot-checks a sample).
 - Otherwise → **Agent drafts it** (a person approves every run before it goes anywhere).
 
+Plain-software steps don't change the verdict: the agent owns those by calling the tool either way. The verdict is about the steps that need AI. The page says this under the verdict.
+
 If the verdict is "drafts it", confirm **who approves every run** and how long it takes. That's the review minutes in step 3. If the named reviewer only has time for a sample, the reviewer check is a 2 until someone has time for every run.
 
 "Who's been asking" never changes the verdict. If it's management only or nobody, warn them to expect resistance and to plan how the gains reach the people doing the work.
@@ -76,7 +78,7 @@ If the verdict is "drafts it", confirm **who approves every run** and how long i
 - Review minutes a run: the per-run approval if the verdict is "drafts it", or the sample time spread across runs if it's "owns it".
 - Loaded hourly cost of the people doing it. If they don't know, propose salary ÷ 2,000 × 1.3 and confirm.
 
-Math: net minutes = minutes × share − review. Hours a year = runs × 52 × net ÷ 60. Capacity $ = hours × loaded cost. Also give it in people: hours ÷ ~1,800 = the fraction of a person freed. Then say it plainly: everyone still gets paid the same, so hours only become money once they land somewhere. The capacity $ is a yardstick, not part of the value total.
+Math: net minutes = minutes × share − review. Hours a year = runs × 52 × net ÷ 60. Capacity $ = hours × loaded cost. The page shows these three lines live in a "How the number is built" box, and the same for value, net and payback, so walk them through it line by line. Also give it in people: hours ÷ ~1,800 = the fraction of a person freed. Then say it plainly: everyone still gets paid the same, so hours only become money once they land somewhere. The capacity $ is a yardstick, not part of the value total.
 
 **3b. Where the money actually shows up.** Go lever by lever. For each one get **how it lands, the math, the metric they'd track**, and an **annual $** (0 if it doesn't apply). Tell them to measure the metric *before* building so there's a baseline.
 
