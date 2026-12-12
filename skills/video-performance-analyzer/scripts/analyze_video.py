@@ -11,22 +11,28 @@ Usage:
     python analyze_video.py /path/to/video.mp4 --output /path/to/output.md
 
 Requires:
-    pip install google-genai --break-system-packages
-    GEMINI_API_KEY set in .env at repo root
+    Gemini (default): google-genai and GEMINI_API_KEY
+    Atlas Cloud (optional): ATLASCLOUD_API_KEY
 """
 
 import argparse
+import base64
+import json
+import mimetypes
 import os
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Load API key from .env
 # ---------------------------------------------------------------------------
 
-def load_api_key() -> str:
-    """Walk up from this script to find .env in the repo root."""
+def load_api_key(provider: str = "gemini") -> str:
+    """Walk up from this script to find the selected provider's API key."""
+    key_name = "ATLASCLOUD_API_KEY" if provider == "atlas" else "GEMINI_API_KEY"
     script_dir = Path(__file__).resolve().parent
     search = script_dir
     for _ in range(6):
@@ -35,13 +41,13 @@ def load_api_key() -> str:
             with open(env_path) as f:
                 for line in f:
                     line = line.strip()
-                    if line.startswith("GEMINI_API_KEY="):
+                    if line.startswith(f"{key_name}="):
                         return line.split("=", 1)[1].strip().strip('"').strip("'")
         search = search.parent
     # Fall back to environment variable
-    key = os.environ.get("GEMINI_API_KEY", "")
+    key = os.environ.get(key_name, "")
     if not key:
-        print("ERROR: GEMINI_API_KEY not found in .env or environment.", file=sys.stderr)
+        print(f"ERROR: {key_name} not found in .env or environment.", file=sys.stderr)
         sys.exit(1)
     return key
 
@@ -265,6 +271,71 @@ def run_analysis(client, video_source: str) -> str:
     return response.text
 
 
+ATLAS_API_BASE = "https://api.atlascloud.ai/v1"
+ATLAS_MODEL = "qwen/qwen3.5-397b-a17b"
+ATLAS_LOCAL_VIDEO_LIMIT = 20 * 1024 * 1024
+
+
+def atlas_video_url(video_source: str) -> str:
+    """Return a public URL or a data URL for an Atlas multimodal request."""
+    if video_source.startswith(("http://", "https://")):
+        if "youtube.com/" in video_source or "youtu.be/" in video_source:
+            raise ValueError("Atlas requires a direct video URL, not a YouTube page URL.")
+        return video_source
+
+    path = Path(video_source)
+    size = path.stat().st_size
+    if size > ATLAS_LOCAL_VIDEO_LIMIT:
+        raise ValueError(
+            f"Atlas local video input is limited to {ATLAS_LOCAL_VIDEO_LIMIT // (1024 * 1024)} MB; "
+            "use a direct HTTPS video URL for larger files."
+        )
+    mime_type = mimetypes.guess_type(path.name)[0] or "video/mp4"
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}"
+
+
+def run_atlas_analysis(video_source: str, model: str = ATLAS_MODEL) -> str:
+    """Analyze a video with Atlas Cloud's OpenAI-compatible multimodal API."""
+    payload = {
+        "model": model,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "video_url", "video_url": {"url": atlas_video_url(video_source)}},
+                    {"type": "text", "text": ANALYSIS_PROMPT},
+                ],
+            }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.2,
+        "stream": False,
+    }
+    request = urllib.request.Request(
+        f"{ATLAS_API_BASE}/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {load_api_key('atlas')}",
+            "Content-Type": "application/json",
+            "User-Agent": "rm-skills-video-performance-analyzer/1.0",
+        },
+        method="POST",
+    )
+    print(f"Running Atlas Cloud analysis with {model} (this may take 20–60 seconds)...", file=sys.stderr)
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Atlas Cloud request failed with HTTP {error.code}: {detail}") from error
+
+    try:
+        return result["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as error:
+        raise RuntimeError("Atlas Cloud returned an unexpected chat completion response.") from error
+
+
 # ---------------------------------------------------------------------------
 # CLI entrypoint
 # ---------------------------------------------------------------------------
@@ -282,6 +353,17 @@ def main():
         help="Optional: save the analysis to this file path (Markdown).",
         default=None,
     )
+    parser.add_argument(
+        "--provider",
+        choices=("gemini", "atlas"),
+        default=os.environ.get("VIDEO_ANALYSIS_PROVIDER", "gemini"),
+        help="Analysis provider (default: gemini).",
+    )
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Optional Atlas Cloud model override.",
+    )
     args = parser.parse_args()
 
     # Validate input
@@ -294,8 +376,11 @@ def main():
         if not video_input.lower().endswith(".mp4"):
             print("WARNING: File does not have .mp4 extension. Proceeding anyway.", file=sys.stderr)
 
-    client = get_client()
-    result = run_analysis(client, video_input)
+    if args.provider == "atlas":
+        result = run_atlas_analysis(video_input, args.model or ATLAS_MODEL)
+    else:
+        client = get_client()
+        result = run_analysis(client, video_input)
 
     # Output
     if args.output:

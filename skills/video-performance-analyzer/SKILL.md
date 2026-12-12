@@ -9,7 +9,7 @@ description: >
   or get repurposing ideas from a video. Also trigger when the user says things
   like "why did this perform", "what's the hook here", "can I repurpose this",
   "analyze this TikTok", or drops a video file path or URL.
-compatibility: "Requires GEMINI_API_KEY in .env at repo root. Install google-genai: pip install google-genai --break-system-packages"
+compatibility: "Gemini (default) requires GEMINI_API_KEY and google-genai. Atlas Cloud is optional and requires ATLASCLOUD_API_KEY; it uses the Python standard library."
 ---
 
 # Video Performance Analyzer
@@ -26,7 +26,7 @@ Takes a short-form video (MP4 file or YouTube URL) and returns three things:
 
 ## Setup
 
-The analysis script uses Google's Gemini API (generative model for transcript + analysis).
+The analysis script uses Google's Gemini API by default. Atlas Cloud is available as an optional OpenAI-compatible provider and does not change the default workflow.
 
 **API Key:** Read from `.env` at repo root — `GEMINI_API_KEY`
 
@@ -34,6 +34,8 @@ The analysis script uses Google's Gemini API (generative model for transcript + 
 ```bash
 pip install google-genai --break-system-packages
 ```
+
+**Optional Atlas Cloud provider:** Set `ATLASCLOUD_API_KEY`, then pass `--provider atlas`. The default Atlas model is `qwen/qwen3.5-397b-a17b`, which supports text, image, and video input. Local videos up to 20 MB are sent as data URLs; larger inputs require a direct HTTPS video URL. YouTube page URLs remain a Gemini-only input.
 
 **Script location:** `<skill-directory>/scripts/analyze_video.py`
 
@@ -64,6 +66,12 @@ python <skill-directory>/scripts/analyze_video.py "https://www.youtube.com/watch
 ### With output saved to file
 ```bash
 python <skill-directory>/scripts/analyze_video.py /path/to/video.mp4 --output /path/to/output.md
+```
+
+### Atlas Cloud (optional)
+```bash
+python <skill-directory>/scripts/analyze_video.py /path/to/video.mp4 --provider atlas
+python <skill-directory>/scripts/analyze_video.py "https://example.com/video.mp4" --provider atlas
 ```
 
 The script prints structured Markdown to stdout. Pipe or redirect as needed.
@@ -209,5 +217,6 @@ Aim for 4-8 repurposing ideas per video. At least 2 should be immediately script
 ## Notes on Model Selection
 
 - **Transcript + analysis:** `gemini-3-flash-preview` — best video understanding, handles 3-5min short-form easily
+- **Atlas Cloud (optional):** `qwen/qwen3.5-397b-a17b` — OpenAI-compatible multimodal analysis for local files or direct video URLs
 - **Embedding (future):** `gemini-embedding-2-preview` — for comparing videos semantically against a library of performers. Not yet implemented in the script but the architecture is ready.
 - **Free tier limits:** 8 hours of YouTube video/day. No limit on uploaded files (paid tier). Short-form videos are well within limits.
