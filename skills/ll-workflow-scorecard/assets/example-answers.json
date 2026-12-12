@@ -1,0 +1,140 @@
+{
+  "title": "Creator ops automation shortlist (example)",
+  "org": "Example creator business · 4-person team",
+  "focus": 3,
+  "workflows": [
+    {
+      "name": "Content scheduling",
+      "owner": "Content coordinator",
+      "reviewer": "Creator",
+      "runs": 10,
+      "min": 10,
+      "vary": 3,
+      "data": 3,
+      "rev": 3,
+      "ask": 3
+    },
+    {
+      "name": "Content writing (first drafts)",
+      "owner": "Creator",
+      "reviewer": "Creator",
+      "runs": 5,
+      "min": 90,
+      "vary": 1,
+      "data": 2,
+      "rev": 3,
+      "ask": 2
+    },
+    {
+      "name": "Content editing (copy + captions)",
+      "owner": "Editor",
+      "reviewer": "Creator",
+      "runs": 5,
+      "min": 45,
+      "vary": 2,
+      "data": 3,
+      "rev": 3,
+      "ask": 3
+    },
+    {
+      "name": "Monthly revenue reconciliation",
+      "owner": "Ops manager + freelance bookkeeper",
+      "reviewer": "Ops manager",
+      "runs": 0.23,
+      "min": 330,
+      "vary": 2,
+      "data": 2,
+      "rev": 3,
+      "ask": 3,
+      "steps": [
+        {
+          "name": "Pull payout reports (Stripe, YouTube, affiliates)",
+          "min": 60,
+          "who": "sw",
+          "note": "Exports and API calls, same every month"
+        },
+        {
+          "name": "Export bank transactions",
+          "min": 15,
+          "who": "sw",
+          "note": "Pure rules"
+        },
+        {
+          "name": "Match payouts to deposits",
+          "min": 90,
+          "who": "sw",
+          "note": "Amount + date match rules"
+        },
+        {
+          "name": "Investigate unmatched items (fees, FX, refunds, partials)",
+          "min": 90,
+          "who": "ai",
+          "note": "Reading emails, invoices and statements to find the reason"
+        },
+        {
+          "name": "Draft reminders for overdue sponsor invoices",
+          "min": 20,
+          "who": "ai",
+          "note": "Drafting; a person sends"
+        },
+        {
+          "name": "Post fee / FX adjustments to the books",
+          "min": 30,
+          "who": "sw",
+          "note": "Tool call to the accounting system"
+        },
+        {
+          "name": "Review, sign off and send to accountant",
+          "min": 25,
+          "who": "person",
+          "note": "Authority stays human"
+        }
+      ],
+      "hours": {
+        "agentMin": 305,
+        "share": 50,
+        "review": 45,
+        "rate": 45
+      },
+      "levers": {
+        "capacity": {
+          "how": "Bookkeeper bills hourly for recon; agent removes about half their time",
+          "math": "3 hrs/mo × 50% × 12 × $60/hr",
+          "metric": "Bookkeeper hours billed for recon",
+          "amount": 1080
+        },
+        "cash": {
+          "how": "Overdue sponsor invoices chased the same week instead of at month-end",
+          "math": "$6K/yr written off or never chased × a third recovered",
+          "metric": "Sponsor invoices >60 days overdue",
+          "amount": 2000
+        },
+        "risk": {
+          "how": "Misbooked payouts caught monthly, not at year-end",
+          "math": "$3K year-end cleanup fee × half avoided",
+          "metric": "Accountant cleanup hours at year-end",
+          "amount": 1500
+        },
+        "time": {
+          "how": "Books closed in 2 days, not 7; cleaner numbers for monthly decisions",
+          "metric": "Days to close the month"
+        }
+      },
+      "build": 5000,
+      "runCost": 1800,
+      "weeks": 3,
+      "assumptions": [
+        "EXAMPLE DATA: every number here is illustrative, not from a real business",
+        "Runs = 0.23 a week (monthly close: 12 ÷ 52)",
+        "Agent handles 50% of the automatable minutes (conservative first release)",
+        "Loaded cost $45/hr (salary ÷ 2,000 × 1.3)",
+        "Run cost $150/mo for model usage + automation tool"
+      ],
+      "open": [
+        "Real write-off / unchased sponsor $ last year: ask the ops manager",
+        "Does the bookkeeper bill hourly or a fixed monthly fee? (if fixed, capacity = $0)",
+        "Can the agent get read access to the bank feed, or only CSV exports?"
+      ]
+    }
+  ]
+}

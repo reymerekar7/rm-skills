@@ -28,7 +28,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-soft);borde
 textarea{min-height:64px;resize:vertical;line-height:1.45}
 textarea.auto{min-height:0;resize:none;overflow:hidden;display:block}
 textarea.list{min-height:120px;resize:none;overflow:hidden}
-table{width:100%;border-collapse:collapse;min-width:980px}
+table{width:100%;border-collapse:collapse;min-width:1060px}
 table.sc{table-layout:fixed}
 table.sc input,table.sc select{font-size:14px;padding:7px 8px}
 table.sc select{padding-right:4px}
@@ -40,6 +40,8 @@ tr.row{cursor:pointer}
 td.num input{width:100%}
 .score{font:700 20px "JetBrains Mono",ui-monospace,monospace;color:var(--gold);white-space:nowrap}
 .score small{font-size:12px;color:var(--muted)}
+.hrs{font:600 14px "JetBrains Mono",ui-monospace,monospace;color:var(--ink2);white-space:nowrap}
+.hrs.low{color:var(--warn)}.hrs.low::after{content:" ⚠";font-size:12px}
 .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .p-short{background:var(--ink);color:#fff}.p-fix{border:1px solid var(--warn);color:var(--warn)}.p-park{border:1px solid var(--bad);color:var(--bad)}.p-inc{border:1px dashed var(--muted);color:var(--muted)}
 .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px}
@@ -115,16 +117,17 @@ ul.open{padding-left:18px;margin-top:6px}ul.open li{margin-bottom:4px}
   <section>
     <div class="step">The scorecard</div>
     <h2>Rank every idea <em>before anyone builds one</em></h2>
-    <p class="hint">Jot ideas down as rows. Runs a week and minutes a run score themselves; pick the other three. Click a row to open its detail below.</p>
+    <p class="hint">Jot ideas down as rows. Runs a week and minutes a run score themselves; pick the other three. For monthly work, runs a week is 0.23 (12 ÷ 52). Click a row to open its detail below.</p>
     <div class="tscroll"><table class="sc">
-      <colgroup><col><col style="width:72px"><col style="width:72px"><col style="width:162px"><col style="width:142px"><col style="width:148px"><col style="width:64px"><col style="width:116px"><col style="width:30px"></colgroup>
-      <thead><tr><th>Workflow</th><th>Runs / wk</th><th>Min / run</th><th>Varies</th><th>Data</th><th>Reviewer</th><th>Score</th><th>Verdict</th><th></th></tr></thead>
+      <colgroup><col><col style="width:72px"><col style="width:72px"><col style="width:76px"><col style="width:162px"><col style="width:142px"><col style="width:148px"><col style="width:64px"><col style="width:116px"><col style="width:30px"></colgroup>
+      <thead><tr><th>Workflow</th><th>Runs / wk</th><th>Min / run</th><th>Hrs / wk</th><th>Varies</th><th>Data</th><th>Reviewer</th><th>Score</th><th>Verdict</th><th></th></tr></thead>
       <tbody id="scBody"></tbody>
     </table></div>
     <div class="rules">
       <span><span class="pill p-short">Shortlist</span> 11+ of 15, a named reviewer, no 1s on data or variation</span>
       <span><span class="pill p-fix">Fix one thing</span> 8–10, or held back by the reviewer, data or variation</span>
       <span><span class="pill p-park">Park it</span> under 8</span>
+      <span><span class="hrs low">Hrs / wk</span> under 2: a high score with little time at stake, so the value has to come from cash or risk</span>
       <span><span class="pill p-inc">Incomplete</span> a check is still unknown</span>
     </div>
     <div style="margin-top:14px"><button class="btn ghost addbtn" id="addWf">+ Add a workflow idea</button></div>
@@ -196,11 +199,20 @@ function money(w){const H=w.hours,runs=num(w.runs),am=num(H.agentMin),sh=num(H.s
   const yearNet=run!=null?value-run:null;
   const pb=(build!=null&&yearNet!=null)?(yearNet>0?build/yearNet*12:Infinity):null;
   return {net,hrs,cap,lv,value,run,build,yearNet,pb}}
+/* runs a week in plain words: monthly work reads as "about once a month", not "0.23 runs a week" */
+function freq(r){const k=v=>+v.toFixed(v<10?1:0);if(r>=1)return `${k(r)} run${r===1?'':'s'} a week`;
+  const mo=r*52/12;if(mo>=0.85&&mo<1.2)return 'about once a month';if(mo>=1)return `about ${Math.round(mo)} runs a month`;
+  const yr=r*52;return yr>=0.85&&yr<1.2?'about once a year':`about ${Math.max(1,Math.round(yr))} runs a year`}
+/* hours of work a week (runs × minutes). Under 2 the hours can't carry the case, so cash or risk has to. */
+const LOW_HRS=2;
+function hrsWk(w){const r=num(w.runs),m=num(w.min);return r!=null&&m!=null?r*m/60:null}
+function hrsCell(w){const h=hrsWk(w);if(h==null)return '<td class="hrs">–</td>';const low=h<LOW_HRS;
+  return `<td class="hrs${low?' low':''}" title="${low?'Under '+LOW_HRS+' hours of work a week: the hours alone won’t pay for it, so check the cash and risk levers before you build this first.':'Runs × minutes ÷ 60. Use it to break ties.'}">${+h.toFixed(1)}</td>`}
 const pbText=pb=>pb==null?'–':!isFinite(pb)?'never':pb<24?'~'+Math.max(1,Math.round(pb))+' mo':'~'+(+(pb/12).toFixed(1))+' yrs';
 function sentence(w){const m=money(w);if(!w.name||!m.value)return 'Fill in the levers above and the sentence for your sponsor writes itself.';
   const bits=[];if(m.lv.capacity)bits.push(`<b>${fmt$(m.lv.capacity)}</b> of cost avoided`);if(m.lv.cash)bits.push(`<b>${fmt$(m.lv.cash)}</b> saved`);if(m.lv.risk)bits.push(`<b>${fmt$(m.lv.risk)}</b> of losses prevented`);
   let s=`Automating <b>${esc(w.name)}</b> is worth about <b>${fmt$(m.value)}</b> a year (${bits.join(', ')})`;
-  if(w.runs)s+=` at <b>${w.runs}</b> runs a week`;
+  if(num(w.runs))s+=num(w.runs)>=1?` at <b>${freq(num(w.runs))}</b>`:`, running <b>${freq(num(w.runs))}</b>`;
   if(w.reviewer)s+=`, with <b>${esc(w.reviewer)}</b> reviewing the output`;s+='.';
   if(m.build!=null&&m.run!=null)s+= !isFinite(m.pb)?` It costs <b>${fmt$(m.run)}</b> a year to run, which is more than it returns, so it doesn’t pay back yet.`:` It costs <b>${fmt$(m.build)}</b> to build and <b>${fmt$(m.run)}</b> a year to run, so it pays back in about <b>${pbText(m.pb).replace('~','')}</b>.`;
   if(num(w.weeks))s+=` First release in about <b>${w.weeks}</b> weeks.`;return s}
@@ -211,8 +223,9 @@ function renderTable(){
   const order=S.workflows.map((w,i)=>({w,i,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s));
   $('#scBody').innerHTML=order.map(({w,i,s})=>{const v=verdict(w);return `<tr class="row ${i===sel?'sel':''}" data-i="${i}">
     <td><input type="text" data-f="name" value="${esc(w.name)}" title="${esc(w.name)}" placeholder="e.g. Vendor invoice exceptions"></td>
-    <td class="num"><input type="number" min="0" data-f="runs" value="${w.runs??''}" placeholder="?"></td>
-    <td class="num"><input type="number" min="0" data-f="min" value="${w.min??''}" placeholder="?"></td>
+    <td class="num"><input type="number" min="0" step="any" data-f="runs" value="${w.runs??''}" placeholder="?"></td>
+    <td class="num"><input type="number" min="0" step="any" data-f="min" value="${w.min??''}" placeholder="?"></td>
+    ${hrsCell(w)}
     <td><select data-f="vary">${opt(w.vary,['Mostly same','Some patterns','Each case differs'])}</select></td>
     <td><select data-f="data">${opt(w.data,['In systems','Partly','Heads / scans'])}</select></td>
     <td><select data-f="rev">${opt(w.rev,['Named person','In theory','Nobody'])}</select></td>
@@ -281,11 +294,11 @@ function renderDetail(){
     <h2>Start with hours. <em>That’s capacity, not cash.</em></h2>
     <p class="hint">Only count the minutes in the steps the agent actually touches. Be conservative on the share it handles; a sponsor forgives an estimate you beat.</p>
     <div class="grid3">
-      <div><label class="f">Runs a week</label><input type="number" min="0" data-w="runs" value="${w.runs??''}"></div>
-      <div><label class="f">Minutes a run in the steps it takes over (software it calls + AI)</label><input type="number" min="0" data-h="agentMin" value="${w.hours.agentMin??''}"></div>
-      <div><label class="f">Share of those minutes the agent handles (%)</label><input type="number" min="0" max="100" data-h="share" value="${w.hours.share??''}"></div>
-      <div><label class="f">Review minutes a run (required)</label><input type="number" min="0" data-h="review" value="${w.hours.review??''}"></div>
-      <div><label class="f">Loaded hourly cost ($)</label><input type="number" min="0" data-h="rate" value="${w.hours.rate??''}"></div>
+      <div><label class="f">Runs a week</label><input type="number" min="0" step="any" data-w="runs" value="${w.runs??''}"></div>
+      <div><label class="f">Minutes a run in the steps it takes over (software it calls + AI)</label><input type="number" min="0" step="any" data-h="agentMin" value="${w.hours.agentMin??''}"></div>
+      <div><label class="f">Share of those minutes the agent handles (%)</label><input type="number" min="0" step="any" max="100" data-h="share" value="${w.hours.share??''}"></div>
+      <div><label class="f">Review minutes a run (required)</label><input type="number" min="0" step="any" data-h="review" value="${w.hours.review??''}"></div>
+      <div><label class="f">Loaded hourly cost ($)</label><input type="number" min="0" step="any" data-h="rate" value="${w.hours.rate??''}"></div>
     </div>
     <div class="kpis">
       <div class="kpi"><div class="k">Net minutes saved a run</div><div class="v" id="kNet">–</div></div>
@@ -302,7 +315,7 @@ function renderDetail(){
       <div><div class="q">${q}</div>
         <textarea class="auto" rows="2" data-l="${k}.how" placeholder="${esc(help)}">${esc(w.levers[k].how)}</textarea>
         <div class="two"><textarea class="auto one" rows="1" data-l="${k}.math" placeholder="The math, e.g. 1 hire × $70K loaded">${esc(w.levers[k].math)}</textarea><textarea class="auto one" rows="1" data-l="${k}.metric" placeholder="Metric you’d track">${esc(w.levers[k].metric)}</textarea></div></div>
-      <div class="amt"><label>A year ($)</label><input type="number" min="0" data-l="${k}.amount" value="${w.levers[k].amount||''}" placeholder="0"><div class="type">${type}</div></div>
+      <div class="amt"><label>A year ($)</label><input type="number" min="0" step="any" data-l="${k}.amount" value="${w.levers[k].amount||''}" placeholder="0"><div class="type">${type}</div></div>
     </div>`).join('')}
     <div class="lever">
       <div class="kd">Time</div>
@@ -312,9 +325,9 @@ function renderDetail(){
       <div class="amt"><div class="type" style="margin-top:28px">Tracked, not counted</div></div>
     </div>
     <div class="grid3" style="margin-top:16px">
-      <div><label class="f">Cost to build ($)</label><input type="number" min="0" data-w="build" value="${w.build??''}"></div>
-      <div><label class="f">Cost to run a year ($): models, hosting, monitoring, not review time</label><input type="number" min="0" data-w="runCost" value="${w.runCost??''}"></div>
-      <div><label class="f">Weeks to first release</label><input type="number" min="0" data-w="weeks" value="${w.weeks??''}"></div>
+      <div><label class="f">Cost to build ($)</label><input type="number" min="0" step="any" data-w="build" value="${w.build??''}"></div>
+      <div><label class="f">Cost to run a year ($): models, hosting, monitoring, not review time</label><input type="number" min="0" step="any" data-w="runCost" value="${w.runCost??''}"></div>
+      <div><label class="f">Weeks to first release</label><input type="number" min="0" step="any" data-w="weeks" value="${w.weeks??''}"></div>
     </div>
     <div class="kpis">
       <div class="kpi" id="kValBox"><div class="k">Value a year</div><div class="v" id="kVal">–</div></div>
@@ -339,7 +352,7 @@ function renderSteps(){const w=S.workflows[sel];
   $('#steps').innerHTML=w.steps.map((s,i)=>`<div class="srow" data-i="${i}">
     <span class="k">${String.fromCharCode(65+i)}</span>
     <textarea class="auto one" rows="1" data-s="name" placeholder="What the person does">${esc(s.name)}</textarea>
-    <input type="number" min="0" data-s="min" value="${s.min??''}" placeholder="min">
+    <input type="number" min="0" step="any" data-s="min" value="${s.min??''}" placeholder="min">
     <select data-s="who">${WHO.map(([v,l])=>`<option value="${v}" ${s.who===v?'selected':''}>${l}</option>`).join('')}</select>
     <textarea class="auto one wide" rows="1" data-s="note" placeholder="Why (e.g. pure rules, AI drafts / person sends)">${esc(s.note)}</textarea>
     <button class="x" title="Remove step">×</button></div>`).join('')||'<p class="hint">No steps yet. Add the first one.</p>';
@@ -392,8 +405,8 @@ function renderAll(){$('#title').innerHTML=esc(S.title||'My AI workflow shortlis
 /* ---------- summary / copy ---------- */
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).finally(()=>{const x=$('#toast');x.classList.add('on');setTimeout(()=>x.classList.remove('on'),1200)})}
 function summary(){const L=[`# ${S.title||'AI workflow shortlist'}`,''];
-  L.push('| Workflow | Runs/wk | Min/run | Score | Verdict |','|---|---:|---:|---:|---|');
-  S.workflows.map(w=>({w,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s)).forEach(({w,s})=>L.push(`| ${w.name||'(unnamed)'} | ${w.runs??'?'} | ${w.min??'?'} | ${s.inc?'?':s.s}/15 | ${verdict(w)[1]} |`));
+  L.push('| Workflow | Runs/wk | Min/run | Hrs/wk | Score | Verdict |','|---|---:|---:|---:|---:|---|');
+  S.workflows.map(w=>({w,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s)).forEach(({w,s})=>L.push(`| ${w.name||'(unnamed)'} | ${w.runs??'?'} | ${w.min??'?'} | ${hrsWk(w)==null?'?':+hrsWk(w).toFixed(1)} | ${s.inc?'?':s.s}/15 | ${verdict(w)[1]} |`));
   S.workflows.filter(w=>money(w).value).forEach(w=>{const tmp=document.createElement('div');tmp.innerHTML=sentence(w);L.push('',`## ${w.name}`,'',tmp.innerText);
     ['capacity','cash','risk'].forEach(k=>{const l=w.levers[k];if(+l.amount)L.push(`- ${k[0].toUpperCase()+k.slice(1)}: ${fmt$(+l.amount)} (${l.math||'no math yet'}; track: ${l.metric||'?'})`)});
     if(w.assumptions.length)L.push('','Assumptions:',...w.assumptions.map(a=>'- '+a));if(w.open.length)L.push('','Open questions:',...w.open.map(a=>'- '+a))});

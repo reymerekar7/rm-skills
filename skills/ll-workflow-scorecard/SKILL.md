@@ -1,6 +1,6 @@
 ---
 name: ll-workflow-scorecard
-description: Interview someone about an AI workflow idea (or a list of them) and turn their answers into an interactive HTML scorecard. Walks the Lightning Lesson framework (map the steps, check whether an agent can own it, put a real number on it) by asking and probing the right questions, then writes a filled-in, editable scorecard page they can keep using at work. Use when someone says "score this use case", "is this worth automating", "help me scope this AI project", "build my workflow scorecard", or brings an automation idea they want to justify to a sponsor.
+description: Interview someone about an AI workflow idea (or a list of them) and turn their answers into an interactive HTML scorecard. Walks the Lightning Lesson framework (map the steps, check whether an agent can own it, put a real number on it) by asking and probing the right questions, then writes a filled-in, editable scorecard page they can keep using at work. Use when someone says "score this use case", "is this worth automating", "help me scope this AI project", "build my workflow scorecard", or brings an automation idea they want to justify to a sponsor. Also use when someone wants to see an example scorecard or try the skill without real data.
 ---
 
 # Lightning Lesson Workflow Scorecard
@@ -23,13 +23,26 @@ The framework has three steps and a scorecard:
 - **One time frame:** use the next 12 months for everything, with expected volume (including growth) in both the hours and the levers.
 - **Keep it sanitized.** Encourage roles over names and rough numbers over exact figures if anything is sensitive. Don't ask for credentials, customer data or documents. Don't send anything anywhere.
 - **Be honest when it doesn't pencil out.** "Park it" and "never pays back" are useful answers. Low volume kills more projects than bad tech.
-- **Tight scope.** This is a 15–20 minute conversation, not a consulting engagement. If they bring several ideas, quick-score all of them, then deep-dive only the top one (or the one they pick).
+- **Tight scope.** This is a 15–20 minute conversation, not a consulting engagement. If they bring several ideas, quick-score all of them, then deep-dive only one: the one you recommend (see the hours check in Intake) or the one they pick.
+
+## Example mode (no real data)
+
+If they want to see how it works, are demoing or testing the skill, or would rather not share real details, don't push them through the interview. Offer two options:
+
+- **Show the bundled example.** Build `assets/example-answers.json` straight away: a creator business with four ideas and a deep dive on monthly reconciliation. It takes about 30 seconds.
+- **Make an example around their ideas.** Ask only for the idea names and the kind of business. Then fill in plausible, conservative numbers yourself, and follow every rule below as if the numbers were real (same math, same verdicts, same honesty about payback). Put "(example)" in the title. Make the first assumption "EXAMPLE DATA: every number here is illustrative". Add open questions naming what they'd need to find out to make it real.
+
+Either way, walk them through the result briefly: why each idea ranked where it did, the verdict, and where the money comes from. That's how they learn the framework. "Never invent numbers" applies to real scorecards, not ones clearly labeled as examples.
 
 ## The interview
 
 ### 0. Intake
 
-Ask what they want to automate and who does the work today. If they have several ideas, get the list (3–5 is ideal). For each one, ask only the shortlist questions: runs a week, minutes a run, how much it varies, whether the data is reachable, whether there's a named reviewer, and who's been asking for it. Score them, show the quick ranking, and ask which one to go deep on. Recommend the top one, and break ties by hours a week of work (runs × minutes).
+Ask what they want to automate and who does the work today. If they have several ideas, get the list (3–5 is ideal). For each one, ask only the shortlist questions: runs a week, minutes a run, how much it varies, whether the data is reachable, whether there's a named reviewer, and who's been asking for it. Score them, show the quick ranking, and ask which one to go deep on.
+
+**Runs a week for work that isn't weekly:** use a decimal. Monthly is 0.23 (12 ÷ 52), quarterly is 0.08, and every two weeks is 0.5. The page says "about once a month" in the sponsor sentence.
+
+**Before you recommend one, check the hours a week** (runs × minutes ÷ 60; the page shows it as Hrs / wk). The score rates runs and minutes separately, so a lot of short tasks can top the table with almost no time at stake: 10 runs × 10 minutes is 13/15 but only 1.7 hours a week. Recommend the shortlisted idea with the most hours a week. Pick a lower-hours one only if it has a clear cash or risk lever (money kept or losses stopped), and say that's why. If the top scorer has **under 2 hours a week**, say so plainly: "It scores well, but there's only about X hours a week in it. Unless it saves cash or stops losses, it won't pay back. [Other idea] has more time at stake." The page flags these rows with ⚠.
 
 ### 1. Map it
 
@@ -159,6 +172,8 @@ Resolve `<skill-dir>` from where this SKILL.md lives. Write the HTML to the user
   ]
 }
 ```
+
+For a less-than-weekly workflow, `runs` is a decimal (monthly = 0.23). `assets/example-answers.json` is a complete worked example of this schema; build it as-is for example mode.
 
 `who` is one of `sw` (plain software), `ai` (AI does the heavy lifting), `person` (person's judgment), `unk` (not sure). Include every workflow they mentioned; the quick-scored ones only need name, runs, min and the checks.
 
