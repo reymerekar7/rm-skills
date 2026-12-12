@@ -50,7 +50,7 @@ JINA_API_KEY=your_jina_key
 
 ### Lightning Lesson Workflow Scorecard
 
-Bring an AI workflow idea (or a list of them) and the skill interviews you through the framework from the *Choose AI Workflows Worth Automating* lightning lesson: map the steps, check whether an agent can own it, then put a real number on it (capacity, cash, risk, time; cost to build and run; payback). It finishes by writing an interactive HTML scorecard filled with your answers that you can keep editing, print, or paste into a sponsor update. Ask your agent: "Help me score this use case."
+Bring an AI workflow idea (or a list of them) and the skill interviews you through the framework from the *Choose AI Workflows Worth Automating* lightning lesson: map the steps, check whether an agent can own it, then put a real number on it (capacity, cash, risk, time; cost to build and run; payback). It finishes by writing an interactive HTML scorecard filled with your answers that you can keep editing, print, or paste into a sponsor update. Run `/ll-workflow-scorecard` or ask your agent: "Help me score this use case." See the [skill's README](skills/ll-workflow-scorecard/README.md) for install options and a walkthrough.
 
 ```bash
 npx skills add reymerekar7/rm-skills --skill ll-workflow-scorecard

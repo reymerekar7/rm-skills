@@ -38,7 +38,14 @@ Either way, walk them through the result briefly: why each idea ranked where it 
 
 ### 0. Intake
 
-Ask what they want to automate and who does the work today. If they have several ideas, get the list (3–5 is ideal). For each one, ask only the shortlist questions: how often it runs, minutes a run, how much it varies, whether the data is reachable, whether there's a named reviewer, and who's been asking for it. Score them, show the quick ranking, and ask which one to go deep on.
+**Open by setting expectations**, in two or three plain sentences before your first questions, so they know where this is going:
+- This is a conversation of about 15–20 minutes. You'll ask a few questions at a time, in rounds: their ideas first, then one idea in depth (the steps, whether an agent can own it, what it's worth).
+- **The scorecard page gets built at the end**, from their answers. It's an interactive HTML page they can keep editing and share with a sponsor. Nothing appears on the side while you talk.
+- Rough numbers and job titles are fine. If they'd rather see a finished example first, they can say so (see Example mode).
+
+For example: "Here's how this works: I'll ask a few questions at a time, about 15–20 minutes in all. First your ideas, then we go deep on the best one. At the end I'll build you an interactive scorecard page from your answers that you can keep editing and take to a sponsor. Rough numbers are fine, and if you'd like to see a finished example first, just say so."
+
+Then ask what they want to automate and who does the work today. If they have several ideas, get the list (3–5 is ideal). For each one, ask only the shortlist questions: how often it runs, minutes a run, how much it varies, whether the data is reachable, whether there's a named reviewer, and who's been asking for it. Score them, show the quick ranking, and ask which one to go deep on.
 
 **How often:** take the count in the unit the person thinks in: "10 a week", "once a month", "4 a quarter". Record it as a whole number plus a unit (`runs` and `per`) and never convert it to a fraction yourself. The page does the conversion: scoring and hours use runs a week.
 
