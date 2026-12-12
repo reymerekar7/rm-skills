@@ -28,7 +28,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-soft);borde
 textarea{min-height:64px;resize:vertical;line-height:1.45}
 textarea.auto{min-height:0;resize:none;overflow:hidden;display:block}
 textarea.list{min-height:120px;resize:none;overflow:hidden}
-table{width:100%;border-collapse:collapse;min-width:1060px}
+table{width:100%;border-collapse:collapse;min-width:1130px}
 table.sc{table-layout:fixed}
 table.sc input,table.sc select{font-size:14px;padding:7px 8px}
 table.sc select{padding-right:4px}
@@ -40,6 +40,7 @@ tr.row{cursor:pointer}
 td.num input{width:100%}
 .score{font:700 20px "JetBrains Mono",ui-monospace,monospace;color:var(--gold);white-space:nowrap}
 .score small{font-size:12px;color:var(--muted)}
+.runs{display:flex;gap:4px}.runs input{min-width:0;flex:1}.runs select{width:auto;flex:0 0 auto}
 .hrs{font:600 14px "JetBrains Mono",ui-monospace,monospace;color:var(--ink2);white-space:nowrap}
 .hrs.low{color:var(--warn)}.hrs.low::after{content:" ⚠";font-size:12px}
 .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -117,10 +118,10 @@ ul.open{padding-left:18px;margin-top:6px}ul.open li{margin-bottom:4px}
   <section>
     <div class="step">The scorecard</div>
     <h2>Rank every idea <em>before anyone builds one</em></h2>
-    <p class="hint">Jot ideas down as rows. Runs a week and minutes a run score themselves; pick the other three. For monthly work, runs a week is 0.23 (12 ÷ 52). Click a row to open its detail below.</p>
+    <p class="hint">Jot ideas down as rows. How often and minutes a run score themselves; pick the other three. Count runs in whatever unit fits: 10 a week, 1 a month, 4 a year. Click a row to open its detail below.</p>
     <div class="tscroll"><table class="sc">
-      <colgroup><col><col style="width:72px"><col style="width:72px"><col style="width:76px"><col style="width:162px"><col style="width:142px"><col style="width:148px"><col style="width:64px"><col style="width:116px"><col style="width:30px"></colgroup>
-      <thead><tr><th>Workflow</th><th>Runs / wk</th><th>Min / run</th><th>Hrs / wk</th><th>Varies</th><th>Data</th><th>Reviewer</th><th>Score</th><th>Verdict</th><th></th></tr></thead>
+      <colgroup><col><col style="width:142px"><col style="width:72px"><col style="width:76px"><col style="width:162px"><col style="width:142px"><col style="width:148px"><col style="width:64px"><col style="width:116px"><col style="width:30px"></colgroup>
+      <thead><tr><th>Workflow</th><th>How often</th><th>Min / run</th><th>Hrs / wk</th><th>Varies</th><th>Data</th><th>Reviewer</th><th>Score</th><th>Verdict</th><th></th></tr></thead>
       <tbody id="scBody"></tbody>
     </table></div>
     <div class="rules">
@@ -144,7 +145,7 @@ const DATA = /*__SCORECARD_DATA__*/null;
 (()=>{
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const blank=n=>({name:n||'',owner:'',reviewer:'',runs:null,min:null,vary:0,data:0,rev:0,ask:0,steps:[],
+const blank=n=>({name:n||'',owner:'',reviewer:'',runs:null,per:'week',min:null,vary:0,data:0,rev:0,ask:0,steps:[],
   hours:{agentMin:null,share:null,review:null,rate:null},
   levers:{capacity:{how:'',math:'',metric:'',amount:0},cash:{how:'',math:'',metric:'',amount:0},risk:{how:'',math:'',metric:'',amount:0},time:{how:'',metric:''}},
   build:null,runCost:null,weeks:null,assumptions:[],open:[]});
@@ -170,8 +171,8 @@ addEventListener('beforeprint',()=>$$('textarea.auto,textarea.list').forEach(gro
 /* ---------- scoring ---------- */
 const bandRuns=v=>v==null||v===''?0:v>50?3:v>=10?2:1;
 const bandMin=v=>v==null||v===''?0:v>20?3:v>=5?2:1;
-const CHECKS=[['runs','Runs a week'],['min','Minutes a run'],['vary','How much it varies'],['data','Data the agent can reach'],['rev','A named reviewer']];
-function parts(w){return {runs:bandRuns(w.runs),min:bandMin(w.min),vary:+w.vary||0,data:+w.data||0,rev:+w.rev||0}}
+const CHECKS=[['runs','How often it runs'],['min','Minutes a run'],['vary','How much it varies'],['data','Data the agent can reach'],['rev','A named reviewer']];
+function parts(w){return {runs:bandRuns(weekly(w)),min:bandMin(w.min),vary:+w.vary||0,data:+w.data||0,rev:+w.rev||0}}
 function score(w){const p=parts(w);const vals=Object.values(p);return {p,s:vals.reduce((a,b)=>a+b,0),inc:vals.some(v=>!v)}}
 function verdict(w){const {p,s,inc}=score(w);
   if(inc)return ['p-inc','Incomplete','Answer the unknown checks: '+CHECKS.filter(c=>!p[c[0]]).map(c=>c[1].toLowerCase()).join(', ')];
@@ -190,7 +191,7 @@ function own(w){const v=+w.vary,d=+w.data,r=+w.rev;
 /* ---------- money ---------- */
 const num=v=>v==null||v===''||isNaN(+v)?null:+v;
 const fmt$=v=>{if(v==null)return '–';const a=Math.abs(v);return (v<0?'-':'')+'$'+(a>=1e6?(+(a/1e6).toFixed(1))+'M':a>=1e4?Math.round(a/1e3)+'K':a>=1e3?(+(a/1e3).toFixed(1))+'K':Math.round(a))};
-function money(w){const H=w.hours,runs=num(w.runs),am=num(H.agentMin),sh=num(H.share),rv=num(H.review),rate=num(H.rate);
+function money(w){const H=w.hours,runs=weekly(w),am=num(H.agentMin),sh=num(H.share),rv=num(H.review),rate=num(H.rate);
   const net=(am!=null&&sh!=null&&rv!=null)?Math.max(0,am*sh/100-rv):null;
   const hrs=(net!=null&&runs!=null)?runs*52*net/60:null;
   const cap=(hrs!=null&&rate!=null)?hrs*rate:null;
@@ -199,20 +200,23 @@ function money(w){const H=w.hours,runs=num(w.runs),am=num(H.agentMin),sh=num(H.s
   const yearNet=run!=null?value-run:null;
   const pb=(build!=null&&yearNet!=null)?(yearNet>0?build/yearNet*12:Infinity):null;
   return {net,hrs,cap,lv,value,run,build,yearNet,pb}}
-/* runs a week in plain words: monthly work reads as "about once a month", not "0.23 runs a week" */
-function freq(r){const k=v=>+v.toFixed(v<10?1:0);if(r>=1)return `${k(r)} run${r===1?'':'s'} a week`;
-  const mo=r*52/12;if(mo>=0.85&&mo<1.2)return 'about once a month';if(mo>=1)return `about ${Math.round(mo)} runs a month`;
-  const yr=r*52;return yr>=0.85&&yr<1.2?'about once a year':`about ${Math.max(1,Math.round(yr))} runs a year`}
+/* How often: a count per week, month, quarter or year, the way people actually know it. Math runs on runs a week. */
+const PER={week:[52,'a week','wk'],month:[12,'a month','mo'],quarter:[4,'a quarter','qtr'],year:[1,'a year','yr']};
+const perOf=w=>PER[w.per]?w.per:'week';
+function weekly(w){const r=num(w.runs);return r==null?null:r*PER[perOf(w)][0]/52}
+function perYear(w){const r=num(w.runs);return r==null?null:r*PER[perOf(w)][0]}
+function freq(w){const r=num(w.runs),u=PER[perOf(w)][1];return (r===1?'once':r===2?'twice':`${+r.toFixed(1)} times`)+' '+u}
+const perSel=(w,attr)=>`<select ${attr} title="Per">${Object.entries(PER).map(([k,v])=>`<option value="${k}" ${perOf(w)===k?'selected':''}>/ ${v[2]}</option>`).join('')}</select>`;
 /* hours of work a week (runs × minutes). Under 2 the hours can't carry the case, so cash or risk has to. */
 const LOW_HRS=2;
-function hrsWk(w){const r=num(w.runs),m=num(w.min);return r!=null&&m!=null?r*m/60:null}
+function hrsWk(w){const r=weekly(w),m=num(w.min);return r!=null&&m!=null?r*m/60:null}
 function hrsCell(w){const h=hrsWk(w);if(h==null)return '<td class="hrs">–</td>';const low=h<LOW_HRS;
   return `<td class="hrs${low?' low':''}" title="${low?'Under '+LOW_HRS+' hours of work a week: the hours alone won’t pay for it, so check the cash and risk levers before you build this first.':'Runs × minutes ÷ 60. Use it to break ties.'}">${+h.toFixed(1)}</td>`}
 const pbText=pb=>pb==null?'–':!isFinite(pb)?'never':pb<24?'~'+Math.max(1,Math.round(pb))+' mo':'~'+(+(pb/12).toFixed(1))+' yrs';
 function sentence(w){const m=money(w);if(!w.name||!m.value)return 'Fill in the levers above and the sentence for your sponsor writes itself.';
   const bits=[];if(m.lv.capacity)bits.push(`<b>${fmt$(m.lv.capacity)}</b> of cost avoided`);if(m.lv.cash)bits.push(`<b>${fmt$(m.lv.cash)}</b> saved`);if(m.lv.risk)bits.push(`<b>${fmt$(m.lv.risk)}</b> of losses prevented`);
   let s=`Automating <b>${esc(w.name)}</b> is worth about <b>${fmt$(m.value)}</b> a year (${bits.join(', ')})`;
-  if(num(w.runs))s+=num(w.runs)>=1?` at <b>${freq(num(w.runs))}</b>`:`, running <b>${freq(num(w.runs))}</b>`;
+  if(num(w.runs))s+=`, running <b>${freq(w)}</b>`;
   if(w.reviewer)s+=`, with <b>${esc(w.reviewer)}</b> reviewing the output`;s+='.';
   if(m.build!=null&&m.run!=null)s+= !isFinite(m.pb)?` It costs <b>${fmt$(m.run)}</b> a year to run, which is more than it returns, so it doesn’t pay back yet.`:` It costs <b>${fmt$(m.build)}</b> to build and <b>${fmt$(m.run)}</b> a year to run, so it pays back in about <b>${pbText(m.pb).replace('~','')}</b>.`;
   if(num(w.weeks))s+=` First release in about <b>${w.weeks}</b> weeks.`;return s}
@@ -223,7 +227,7 @@ function renderTable(){
   const order=S.workflows.map((w,i)=>({w,i,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s));
   $('#scBody').innerHTML=order.map(({w,i,s})=>{const v=verdict(w);return `<tr class="row ${i===sel?'sel':''}" data-i="${i}">
     <td><input type="text" data-f="name" value="${esc(w.name)}" title="${esc(w.name)}" placeholder="e.g. Vendor invoice exceptions"></td>
-    <td class="num"><input type="number" min="0" step="any" data-f="runs" value="${w.runs??''}" placeholder="?"></td>
+    <td class="num"><div class="runs"><input type="number" min="0" step="1" data-f="runs" value="${w.runs??''}" placeholder="?">${perSel(w,'data-f="per"')}</div></td>
     <td class="num"><input type="number" min="0" step="any" data-f="min" value="${w.min??''}" placeholder="?"></td>
     ${hrsCell(w)}
     <td><select data-f="vary">${opt(w.vary,['Mostly same','Some patterns','Each case differs'])}</select></td>
@@ -235,7 +239,7 @@ function renderTable(){
   $$('#scBody tr').forEach(tr=>{const i=+tr.dataset.i;
     tr.addEventListener('click',e=>{if(e.target.closest('input,select,button'))return;sel=i;renderAll()});
     $$('[data-f]',tr).forEach(el=>{el.addEventListener('focus',()=>{if(sel!==i){sel=i;renderDetail();$$('#scBody tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i))}});
-      el.addEventListener('change',()=>{const f=el.dataset.f;S.workflows[i][f]=f==='name'?el.value:(el.value===''?null:+el.value);save();renderAll()})});
+      el.addEventListener('change',()=>{const f=el.dataset.f;S.workflows[i][f]=f==='name'||f==='per'?el.value:(el.value===''?null:+el.value);save();renderAll()})});
     $('.x',tr).onclick=()=>{if(S.workflows.length===1)S.workflows=[blank('')];else S.workflows.splice(i,1);sel=Math.min(sel,S.workflows.length-1);save();renderAll()};
   });
 }
@@ -294,7 +298,7 @@ function renderDetail(){
     <h2>Start with hours. <em>That’s capacity, not cash.</em></h2>
     <p class="hint">Only count the minutes in the steps the agent actually touches. Be conservative on the share it handles; a sponsor forgives an estimate you beat.</p>
     <div class="grid3">
-      <div><label class="f">Runs a week</label><input type="number" min="0" step="any" data-w="runs" value="${w.runs??''}"></div>
+      <div><label class="f">How often it runs</label><div class="runs"><input type="number" min="0" step="1" data-w="runs" value="${w.runs??''}">${perSel(w,'data-w="per"')}</div></div>
       <div><label class="f">Minutes a run in the steps it takes over (software it calls + AI)</label><input type="number" min="0" step="any" data-h="agentMin" value="${w.hours.agentMin??''}"></div>
       <div><label class="f">Share of those minutes the agent handles (%)</label><input type="number" min="0" step="any" max="100" data-h="share" value="${w.hours.share??''}"></div>
       <div><label class="f">Review minutes a run (required)</label><input type="number" min="0" step="any" data-h="review" value="${w.hours.review??''}"></div>
@@ -362,7 +366,7 @@ function renderSteps(){const w=S.workflows[sel];
   growAll($('#steps'));
 }
 function bindDetail(){const w=S.workflows[sel];
-  $$('[data-w]').forEach(el=>el.addEventListener('input',()=>{const f=el.dataset.w;w[f]=el.type==='number'?num(el.value):el.value;save();renderComputed();if(f==='runs')renderTable()}));
+  $$('[data-w]').forEach(el=>el.addEventListener('input',()=>{const f=el.dataset.w;w[f]=el.type==='number'?num(el.value):el.value;save();renderComputed();if(f==='runs'||f==='per')renderTable()}));
   $$('[data-h]').forEach(el=>el.addEventListener('input',()=>{w.hours[el.dataset.h]=num(el.value);save();renderComputed()}));
   $$('[data-l]').forEach(el=>el.addEventListener('input',()=>{const [k,f]=el.dataset.l.split('.');w.levers[k][f]=f==='amount'?(num(el.value)||0):el.value;save();renderComputed()}));
   $$('[data-arr]').forEach(el=>el.addEventListener('input',()=>{w[el.dataset.arr]=el.value.split('\n').filter(x=>x.trim());save()}));
@@ -390,7 +394,7 @@ function renderComputed(){const w=S.workflows[sel];if(!w||!$('#kNet'))return;
   const H=w.hours,q=v=>v==null?'?':v,r1=v=>v==null?'?':+(+v).toFixed(1),hr=m.hrs==null?'?':Math.round(m.hrs).toLocaleString();
   $('#fHrs').innerHTML='<div class="fk">How the number is built</div>'
    +`<div>(<b>${q(num(H.agentMin))}</b> min × <b>${q(num(H.share))}%</b>) − <b>${q(num(H.review))}</b> min review <span class="eq">= ${r1(m.net)} min saved a run</span></div>`
-   +`<div><b>${r1(m.net)}</b> min × <b>${q(num(w.runs))}</b> runs a week × 52 ÷ 60 <span class="eq">= ${hr} hours a year</span>${m.hrs!=null&&m.hrs>=90?` <span style="color:var(--muted)">(÷ 1,800 ≈ ${+(m.hrs/1800).toFixed(1)} of a person)</span>`:''}</div>`
+   +`<div><b>${r1(m.net)}</b> min × <b>${q(num(w.runs))}</b> run${num(w.runs)===1?'':'s'} ${PER[perOf(w)][1]} × ${PER[perOf(w)][0]} ÷ 60 <span class="eq">= ${hr} hours a year</span>${m.hrs!=null&&m.hrs>=90?` <span style="color:var(--muted)">(÷ 1,800 ≈ ${+(m.hrs/1800).toFixed(1)} of a person)</span>`:''}</div>`
    +`<div><b>${hr}</b> hours × <b>${num(H.rate)==null?'?':'$'+num(H.rate)}</b>/hr <span class="eq">= ${m.cap==null?'?':fmt$(m.cap)} yardstick</span>, not part of the value below</div>`;
   const vb=[['capacity','capacity'],['cash','cash'],['risk','risk']].map(([k,l])=>`<b>${fmt$(m.lv[k])}</b> ${l}`).join(' + ');
   let pbl;if(m.build==null||m.yearNet==null)pbl='<div>Add the build and run costs to see payback.</div>';
@@ -405,8 +409,8 @@ function renderAll(){$('#title').innerHTML=esc(S.title||'My AI workflow shortlis
 /* ---------- summary / copy ---------- */
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).finally(()=>{const x=$('#toast');x.classList.add('on');setTimeout(()=>x.classList.remove('on'),1200)})}
 function summary(){const L=[`# ${S.title||'AI workflow shortlist'}`,''];
-  L.push('| Workflow | Runs/wk | Min/run | Hrs/wk | Score | Verdict |','|---|---:|---:|---:|---:|---|');
-  S.workflows.map(w=>({w,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s)).forEach(({w,s})=>L.push(`| ${w.name||'(unnamed)'} | ${w.runs??'?'} | ${w.min??'?'} | ${hrsWk(w)==null?'?':+hrsWk(w).toFixed(1)} | ${s.inc?'?':s.s}/15 | ${verdict(w)[1]} |`));
+  L.push('| Workflow | How often | Min/run | Hrs/wk | Score | Verdict |','|---|---:|---:|---:|---:|---|');
+  S.workflows.map(w=>({w,s:score(w)})).sort((a,b)=>(a.s.inc-b.s.inc)||(b.s.s-a.s.s)).forEach(({w,s})=>L.push(`| ${w.name||'(unnamed)'} | ${w.runs==null?'?':w.runs+' / '+PER[perOf(w)][2]} | ${w.min??'?'} | ${hrsWk(w)==null?'?':+hrsWk(w).toFixed(1)} | ${s.inc?'?':s.s}/15 | ${verdict(w)[1]} |`));
   S.workflows.filter(w=>money(w).value).forEach(w=>{const tmp=document.createElement('div');tmp.innerHTML=sentence(w);L.push('',`## ${w.name}`,'',tmp.innerText);
     ['capacity','cash','risk'].forEach(k=>{const l=w.levers[k];if(+l.amount)L.push(`- ${k[0].toUpperCase()+k.slice(1)}: ${fmt$(+l.amount)} (${l.math||'no math yet'}; track: ${l.metric||'?'})`)});
     if(w.assumptions.length)L.push('','Assumptions:',...w.assumptions.map(a=>'- '+a));if(w.open.length)L.push('','Open questions:',...w.open.map(a=>'- '+a))});

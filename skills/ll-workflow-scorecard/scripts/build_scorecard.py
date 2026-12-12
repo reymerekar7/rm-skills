@@ -13,6 +13,7 @@ from pathlib import Path
 
 PLACEHOLDER = "/*__SCORECARD_DATA__*/null"
 WHO = {"sw", "ai", "person", "unk"}
+PER = {"week", "month", "quarter", "year"}
 
 
 def check(data):
@@ -32,6 +33,8 @@ def check(data):
         for k, v in (w.get("hours") or {}).items():
             if v is not None and not isinstance(v, (int, float)):
                 problems.append(f"{tag}: hours.{k} must be a number or null, got {v!r}")
+        if w.get("per", "week") not in PER:
+            problems.append(f"{tag}: `per` must be one of {sorted(PER)}, got {w.get('per')!r}")
         for k in ("vary", "data", "rev", "ask"):
             v = w.get(k, 0)
             if v not in (0, 1, 2, 3):

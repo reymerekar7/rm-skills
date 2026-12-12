@@ -38,11 +38,11 @@ Either way, walk them through the result briefly: why each idea ranked where it 
 
 ### 0. Intake
 
-Ask what they want to automate and who does the work today. If they have several ideas, get the list (3–5 is ideal). For each one, ask only the shortlist questions: runs a week, minutes a run, how much it varies, whether the data is reachable, whether there's a named reviewer, and who's been asking for it. Score them, show the quick ranking, and ask which one to go deep on.
+Ask what they want to automate and who does the work today. If they have several ideas, get the list (3–5 is ideal). For each one, ask only the shortlist questions: how often it runs, minutes a run, how much it varies, whether the data is reachable, whether there's a named reviewer, and who's been asking for it. Score them, show the quick ranking, and ask which one to go deep on.
 
-**Runs a week for work that isn't weekly:** use a decimal. Monthly is 0.23 (12 ÷ 52), quarterly is 0.08, and every two weeks is 0.5. The page says "about once a month" in the sponsor sentence.
+**How often:** take the count in the unit the person thinks in: "10 a week", "once a month", "4 a quarter". Record it as a whole number plus a unit (`runs` and `per`) and never convert it to a fraction yourself. The page does the conversion: scoring and hours use runs a week.
 
-**Before you recommend one, check the hours a week** (runs × minutes ÷ 60; the page shows it as Hrs / wk). The score rates runs and minutes separately, so a lot of short tasks can top the table with almost no time at stake: 10 runs × 10 minutes is 13/15 but only 1.7 hours a week. Recommend the shortlisted idea with the most hours a week. Pick a lower-hours one only if it has a clear cash or risk lever (money kept or losses stopped), and say that's why. If the top scorer has **under 2 hours a week**, say so plainly: "It scores well, but there's only about X hours a week in it. Unless it saves cash or stops losses, it won't pay back. [Other idea] has more time at stake." The page flags these rows with ⚠.
+**Before you recommend one, check the hours a week** (runs a week × minutes ÷ 60; the page shows it as Hrs / wk). The score rates runs and minutes separately, so a lot of short tasks can top the table with almost no time at stake: 10 runs × 10 minutes is 13/15 but only 1.7 hours a week. Recommend the shortlisted idea with the most hours a week. Pick a lower-hours one only if it has a clear cash or risk lever (money kept or losses stopped), and say that's why. If the top scorer has **under 2 hours a week**, say so plainly: "It scores well, but there's only about X hours a week in it. Unless it saves cash or stops losses, it won't pay back. [Other idea] has more time at stake." The page flags these rows with ⚠.
 
 ### 1. Map it
 
@@ -151,6 +151,7 @@ Resolve `<skill-dir>` from where this SKILL.md lives. Write the HTML to the user
       "owner": "AP manager",
       "reviewer": "AP lead",
       "runs": 120,
+      "per": "week",
       "min": 27,
       "vary": 2, "data": 2, "rev": 3, "ask": 3,
       "steps": [
@@ -173,7 +174,7 @@ Resolve `<skill-dir>` from where this SKILL.md lives. Write the HTML to the user
 }
 ```
 
-For a less-than-weekly workflow, `runs` is a decimal (monthly = 0.23). `assets/example-answers.json` is a complete worked example of this schema; build it as-is for example mode.
+`runs` is a count per `per`, which is `week` (the default), `month`, `quarter` or `year`: once a month is `"runs": 1, "per": "month"`. `assets/example-answers.json` is a complete worked example of this schema; build it as-is for example mode.
 
 `who` is one of `sw` (plain software), `ai` (AI does the heavy lifting), `person` (person's judgment), `unk` (not sure). Include every workflow they mentioned; the quick-scored ones only need name, runs, min and the checks.
 
